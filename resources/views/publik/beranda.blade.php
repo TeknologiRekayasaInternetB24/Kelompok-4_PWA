@@ -43,22 +43,20 @@
                     @endauth
                 </div>
 
-                @if ($tenggatPertama)
-                    {{-- Data nyata: tahap terdekat dari jadwal lomba, menjawab "apa yang harus disiapkan sekarang?". --}}
-                    <a href="{{ route('lomba.show', $tenggatPertama->lomba) }}" style="--lomba: {{ $tenggatPertama->lomba->bidang->warna }}"
-                        class="group mt-10 flex max-w-md items-center gap-4 rounded-[20px] bg-surface p-3 pr-5 text-left text-text transition duration-300 hover:-translate-y-0.5">
-                        <span class="flex w-16 shrink-0 flex-col items-center rounded-[14px] bg-[color-mix(in_oklab,var(--lomba)_65%,white)] py-2 text-ink">
-                            <span class="text-2xl leading-none font-extrabold tabular-nums">{{ $tenggatPertama->mulai->format('d') }}</span>
-                            <span class="mt-0.5 text-xs font-bold">{{ $tenggatPertama->mulai->translatedFormat('M') }}</span>
-                        </span>
-                        <span class="min-w-0">
-                            <span class="block text-xs font-bold text-muted">Tenggat terdekat · {{ $tenggatPertama->mulai->isToday() ? 'hari ini' : $tenggatPertama->mulai->diffForHumans() }}</span>
-                            <span class="mt-0.5 block truncate font-bold">{{ $tenggatPertama->nama_tahap }}</span>
-                            <span class="block truncate text-sm text-muted">{{ $tenggatPertama->lomba->nama }}</span>
-                        </span>
-                        <x-icon name="chevron-right" class="ml-auto size-5 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-text" />
-                    </a>
-                @endif
+                {{-- Kesan pertama: teman maskot tiap bidang, tiap wajah membuka tab bidangnya. --}}
+                <div x-data class="mt-10 flex items-center gap-4">
+                    <ul class="flex -space-x-3" aria-label="Maskot bidang lomba">
+                        @foreach ($bidang as $b)
+                            <li style="--lomba: {{ $b->warna }}">
+                                <a href="#lomba" x-on:click="$dispatch('pilih-bidang', {{ $loop->index }})" aria-label="Lihat bidang {{ $b->nama }}"
+                                    class="grid size-14 place-items-center rounded-full border-[3px] border-white bg-[color-mix(in_oklab,var(--lomba)_35%,white)] transition duration-300 hover:z-10 hover:-translate-y-1.5 sm:size-16">
+                                    <x-maskot :slug="$b->slug" class="size-11 sm:size-12" />
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <p class="text-sm leading-snug text-white"><span class="font-extrabold">{{ $bidang->count() }} teman maskot</span><br>siap menemanimu di tiap bidang.</p>
+                </div>
             </div>
 
             <div x-data="aksa(@js($sapaanAksa), @js($sapaanTema))" class="relative mx-auto w-full max-w-[min(72vw,300px)] pt-16 sm:max-w-[360px] lg:max-w-[min(36vw,520px)] lg:pt-10">
@@ -99,7 +97,7 @@
         di atas biru panggung yang menempel sampai tepi layar.
     --}}
     <section id="tentang" data-spy="tentang" class="grid lg:grid-cols-2">
-        <div class="tepi-kiri py-16 pr-[clamp(1rem,4vw,4rem)] lg:py-28 lg:pr-16">
+        <div class="tepi-kiri bg-surface py-16 pr-[clamp(1rem,4vw,4rem)] lg:py-28 lg:pr-16 dark:bg-base">
             <p class="halte">Mengenal AKSARA</p>
             <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">Tidak ada lagi info <span class="stabilo">tercecer.</span></h2>
             <p class="mt-6 max-w-xl text-[17px] leading-relaxed text-text/85 lg:text-lg">
@@ -115,7 +113,7 @@
                     ['document', 'Berkas_final_v3_revisi.pdf', 'rotate-2'],
                     ['clock', 'Lupa tenggat proposal', '-rotate-1'],
                 ] as [$icon, $teks, $miring])
-                    <li class="{{ $miring }} flex items-center gap-2.5 rounded-[14px] border border-line bg-surface px-3.5 py-2.5">
+                    <li class="{{ $miring }} flex items-center gap-2.5 rounded-[14px] border border-line bg-base px-3.5 py-2.5 dark:bg-surface">
                         <x-icon :name="$icon" class="size-5 shrink-0 text-danger" />
                         <span class="text-sm font-medium text-muted line-through decoration-danger decoration-2">{{ $teks }}</span>
                     </li>
@@ -123,7 +121,7 @@
             </ul>
         </div>
 
-        <div class="bg-panggung tepi-kanan py-16 pl-[clamp(1rem,4vw,4rem)] lg:py-28 lg:pl-16">
+        <div class="tepi-kanan bg-ink py-16 text-white dark:bg-surface-raised pl-[clamp(1rem,4vw,4rem)] lg:py-28 lg:pl-16">
             <h3 class="text-[clamp(1.5rem,1.1rem+1.4vw,2.25rem)] font-extrabold text-white">Sekarang, semuanya di satu portal</h3>
             <dl class="mt-8 divide-y divide-white/20 border-y border-white/20">
                 @foreach ([
@@ -170,7 +168,7 @@
                             aria-selected="{{ $i === 0 ? 'true' : 'false' }}" :aria-selected="(aktif === {{ $i }}).toString()" :tabindex="aktif === {{ $i }} ? 0 : -1"
                             x-on:click="pilih({{ $i }})" style="--lomba: {{ $b->warna }}"
                             class="group/tab flex min-h-16 shrink-0 items-center gap-3 rounded-[18px] border-2 px-3 py-2 text-left transition duration-300 ease-[var(--ease-lembut)]"
-                            :class="aktif === {{ $i }} ? 'border-ink bg-[color-mix(in_oklab,var(--lomba)_65%,white)] text-ink -translate-y-1' : 'border-transparent bg-surface text-text hover:border-line'">
+                            :class="aktif === {{ $i }} ? 'border-ink bg-[color-mix(in_oklab,var(--lomba)_65%,white)] text-ink -translate-y-1 dark:border-[color:var(--lomba)] dark:bg-[color-mix(in_oklab,var(--lomba)_28%,var(--color-surface))] dark:text-text' : 'border-transparent bg-surface text-text hover:border-line'">
                             <x-maskot :slug="$b->slug" alt="" class="size-11 shrink-0 object-contain transition duration-300 group-hover/tab:-translate-y-1 group-hover/tab:rotate-[-6deg]" />
                             <span class="min-w-0">
                                 <span class="block leading-tight font-bold whitespace-nowrap">{{ $b->nama }}</span>
@@ -196,7 +194,7 @@
                         --}}
                         <div x-on:pointermove="miring($event)" x-on:pointerleave="$el.style.setProperty('--miring', '0deg')"
                             class="relative mx-auto w-full max-w-[min(100%,540px)] pb-32 sm:pb-28">
-                            <div class="rounded-[32px] border-[6px] border-ink bg-[color:var(--lomba)] p-[7%] dark:border-white">
+                            <div class="rounded-[32px] border-[6px] border-ink bg-[color:var(--lomba)] p-[7%] dark:border-[color-mix(in_oklab,var(--lomba)_55%,white)] dark:bg-[color-mix(in_oklab,var(--lomba)_70%,#010c2b)]">
                                 <div class="grid aspect-[16/10] place-items-center rounded-[20px] bg-white p-[5%]" @isset($maskot['latar_logo']) style="background-color: {{ $maskot['latar_logo'] }}" @endisset>
                                     @isset($maskot['logo'])
                                         @php [$logoW, $logoH] = @getimagesize(public_path('images/logo-lomba/'.$maskot['logo'])) ?: [180, 64]; @endphp
@@ -526,7 +524,7 @@
     </section>
 
     {{-- 10. Ajakan: pantun AKSARA di atas biru tua merek, penuh layar, sama di dua tema karena ini momen identitas. --}}
-    <section class="bg-brand-deep text-white">
+    <section class="bg-penutup">
         <div class="container-lebar py-16 text-center lg:py-24">
             <div class="mx-auto mb-10 flex w-fit items-end -space-x-3" aria-hidden="true">
                 @foreach (['gemastik', 'kmipn', 'pkm', 'aksa', 'pilmapres', 'olivia', 'satria-data'] as $slug)

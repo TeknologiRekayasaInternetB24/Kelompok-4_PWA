@@ -18,6 +18,6 @@
         document.documentElement.dataset.theme = tema;
     })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='white'/%3E%3Cpath d='M16 4 5 28h5.5L16 15l5.5 13H27L16 4Z' fill='%23104878'/%3E%3Cpath d='M11.8 21.5h8.4l-1.5 3.3h-5.4l-1.5-3.3Z' fill='%23F0C810'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="{{ asset('images/logo-aksara-ikon.png') }}">
 @fonts
 @vite(['resources/css/app.css', 'resources/js/app.js'])
