@@ -158,9 +158,17 @@ Alpine.data('panggungBidang', (warna = []) => ({
     },
     pilih(indeks, fokus = false) {
         this.aktif = (indeks + warna.length) % warna.length;
-        if (fokus) {
-            this.$nextTick(() => this.$refs[`tab${this.aktif}`]?.focus());
-        }
+        this.$nextTick(() => {
+            const tab = this.$refs[`tab${this.aktif}`];
+            // Di HP deretan tab bisa digeser; tab terpilih digeser masuk layar tanpa menggulir halaman.
+            const deret = tab?.parentElement;
+            if (deret && deret.scrollWidth > deret.clientWidth) {
+                deret.scrollTo({ left: tab.offsetLeft - deret.clientWidth / 2 + tab.offsetWidth / 2, behavior: kurangiGerak() ? 'auto' : 'smooth' });
+            }
+            if (fokus) {
+                tab?.focus({ preventScroll: true });
+            }
+        });
     },
     tombol(event) {
         const arah = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
@@ -206,4 +214,79 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 Alpine.plugin(focus);
+/*
+ * Aksa penjaga di halaman akun. Satu pendengar di pembungkus kartu menangkap semua isian (focusin/input
+ * menggelembung), jadi form login, daftar, dan reset tidak perlu atribut tambahan.
+ * Isian biasa: pupil melirik mengikuti panjang ketikan. data-sandi: sayap menutup mata, atau mengintip
+ * kalau password sedang ditampilkan.
+ */
+Alpine.data('aksaJaga', (adaGalat = false) => ({
+    mode: 'diam',
+    pesan: '',
+    goyang: false,
+
+    init() {
+        if (adaGalat) {
+            this.pesan = 'Hmm, ada yang belum pas. Coba cek lagi, ya.';
+            this.goyang = !kurangiGerak();
+            setTimeout(() => (this.goyang = false), 600);
+        }
+    },
+
+    get kelas() {
+        return { 'aksa-tutup': this.mode === 'tutup', 'aksa-intip': this.mode === 'intip', 'aksa-goyang': this.goyang };
+    },
+
+    mata(x, y) {
+        this.$refs.aksa?.style.setProperty('--mata-x', `${x}px`);
+        this.$refs.aksa?.style.setProperty('--mata-y', `${y}px`);
+    },
+
+    fokus(event) {
+        this.atur(event.target);
+    },
+
+    ketik(event) {
+        this.atur(event.target);
+    },
+
+    atur(isian) {
+        if (isian.tagName !== 'INPUT' || ['checkbox', 'hidden', 'submit'].includes(isian.type)) {
+            return;
+        }
+
+        if ('sandi' in isian.dataset) {
+            const terlihat = isian.type !== 'password';
+            this.mode = terlihat ? 'intip' : 'tutup';
+            this.pesan = terlihat ? 'Eh, aku ngintip sedikit, ya...' : 'Tenang, aku tutup mata kok.';
+            this.mata(terlihat ? 6 : 0, terlihat ? -16 : 0);
+
+            return;
+        }
+
+        // Pupil bergerak dari kiri ke kanan seiring panjang teks, seolah membaca ketikanmu.
+        const sejauh = Math.min(isian.value.length / 28, 1);
+        this.mode = 'lirik';
+        this.mata(-14 + 28 * sejauh, 12);
+
+        if (isian.type === 'email') {
+            this.pesan = /^\S+@\S+\.\S+$/.test(isian.value) ? 'Sip, emailnya kelihatan benar.' : 'Ketik email akunmu, ya.';
+        } else {
+            this.pesan = '';
+        }
+    },
+
+    lepas() {
+        // Tunggu fokus berpindah. Tombol tampilkan password masih di dalam kartu, jadi Aksa tidak ikut reset.
+        setTimeout(() => {
+            if (this.$el.contains(document.activeElement)) {
+                return;
+            }
+            this.mode = 'diam';
+            this.pesan = '';
+            this.mata(0, 0);
+        });
+    },
+}));
+
 Alpine.start();

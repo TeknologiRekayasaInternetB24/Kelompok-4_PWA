@@ -6,9 +6,11 @@ namespace App\Services;
 
 use App\Enums\StatusAkun;
 use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -102,5 +104,30 @@ class AuthService
     {
         $user->update(['password' => $password]);
         $this->audit->record('akun.password_diubah', $user);
+    }
+
+    /**
+     * Kirim tautan reset ke email akun bila akunnya ada. Hasil sengaja tidak dikembalikan ke pemanggil.
+     */
+    public function sendResetLink(string $email): void
+    {
+        Password::sendResetLink(['email' => $email]);
+    }
+
+    /**
+     * Ganti password memakai token dari email. Sesi "ingat saya" lama ikut gugur karena remember_token diganti.
+     */
+    public function resetPassword(string $email, string $password, string $token): bool
+    {
+        $status = Password::reset(
+            ['email' => $email, 'password' => $password, 'password_confirmation' => $password, 'token' => $token],
+            function (User $user, string $password): void {
+                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+                event(new PasswordReset($user));
+                $this->audit->record('akun.password_direset', $user, pelaku: $user);
+            },
+        );
+
+        return $status === Password::PASSWORD_RESET;
     }
 }

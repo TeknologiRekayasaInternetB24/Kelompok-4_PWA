@@ -100,63 +100,56 @@
         ];
     @endphp
 
-    {{-- Footer: kartu yang naik dari dasar halaman. Tiga kelompok sesuai isi yang benar-benar ada. --}}
-    <footer class="relative mt-8 rounded-t-[40px] border-t border-line bg-surface lg:rounded-t-[56px]">
-        <div class="container-lebar grid gap-12 pt-14 pb-10 lg:grid-cols-[1.3fr_1fr_1.1fr] lg:gap-16">
-            <div class="space-y-5">
-                <x-logo size="lg" />
-                <p class="max-w-sm text-[15px] leading-relaxed text-muted">
-                    Portal Komunitas Penalaran AKSARA: informasi lomba, pendaftaran tim, dan pembinaan dosen dalam satu tempat.
-                </p>
-                <p class="flex items-start gap-2.5 text-sm text-text">
-                    <x-icon name="map-pin" class="mt-0.5 size-[18px] shrink-0 text-brand" />
-                    Politeknik Elektronika Negeri Surabaya, Jl. Raya ITS, Keputih, Sukolilo, Surabaya
+    {{-- Footer ringkas: identitas di kiri, tautan yang benar-benar ada di kanan, satu baris hak cipta. --}}
+    <footer class="border-t border-line bg-surface">
+        <div class="container-lebar flex flex-col gap-6 py-8 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
+            <div class="max-w-sm space-y-3">
+                <x-logo />
+                <p class="flex items-start gap-2 text-sm text-muted">
+                    <x-icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-brand" />
+                    Politeknik Elektronika Negeri Surabaya, Keputih, Sukolilo, Surabaya
                 </p>
             </div>
 
-            <nav aria-labelledby="footer-jelajahi">
-                <h2 id="footer-jelajahi" class="halte !mb-5">Jelajahi</h2>
-                <ul class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm lg:grid-cols-1">
-                    @foreach ($menu as [$kunci, $label, $href])
-                        <li><a href="{{ $href }}" class="inline-flex min-h-10 items-center font-medium text-text/85 underline-offset-4 transition hover:text-text hover:underline">{{ $label }}</a></li>
-                    @endforeach
-                    <li><a href="{{ route('lomba.index') }}" class="inline-flex min-h-10 items-center font-medium text-text/85 underline-offset-4 transition hover:text-text hover:underline">Katalog Lomba</a></li>
-                    <li><a href="{{ route('kalender') }}" class="inline-flex min-h-10 items-center font-medium text-text/85 underline-offset-4 transition hover:text-text hover:underline">Kalender Lomba</a></li>
-                </ul>
-            </nav>
+            <div class="grid gap-5 text-sm sm:grid-cols-2 lg:flex lg:gap-12">
+                <nav aria-labelledby="footer-jelajahi">
+                    <h2 id="footer-jelajahi" class="mb-2 text-xs font-bold text-muted">Jelajahi</h2>
+                    <ul class="flex max-w-xs flex-wrap gap-x-4">
+                        @foreach ($menu as [$kunci, $label, $href])
+                            <li><a href="{{ $href }}" class="inline-flex min-h-9 items-center font-medium text-text/85 underline-offset-4 hover:text-text hover:underline">{{ $label }}</a></li>
+                        @endforeach
+                        <li><a href="{{ route('lomba.index') }}" class="inline-flex min-h-9 items-center font-medium text-text/85 underline-offset-4 hover:text-text hover:underline">Katalog</a></li>
+                        <li><a href="{{ route('kalender') }}" class="inline-flex min-h-9 items-center font-medium text-text/85 underline-offset-4 hover:text-text hover:underline">Kalender</a></li>
+                    </ul>
+                </nav>
 
-            <div>
-                <h2 class="halte !mb-5">Bidang lomba</h2>
-                <ul class="flex flex-wrap gap-2">
-                    @foreach ($bidangFooter as [$nama, $slug, $warna])
-                        <li style="--lomba: {{ $warna }}">
-                            <a href="{{ route('lomba.index', ['bidang' => $slug]) }}"
-                                class="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-base px-3.5 text-sm font-semibold text-text transition duration-300 hover:border-[color:var(--lomba)] hover:bg-[color:var(--lomba)]/10">
-                                <span class="size-2.5 rounded-full bg-[color:var(--lomba)]" aria-hidden="true"></span>
-                                {{ $nama }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-
-                <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="inline-flex min-h-10 items-center font-bold text-brand underline-offset-4 hover:underline">Buka dashboard</a>
-                    @else
-                        <a href="{{ route('login') }}" class="inline-flex min-h-10 items-center font-bold text-brand underline-offset-4 hover:underline">Masuk</a>
-                        <a href="{{ route('register') }}" class="inline-flex min-h-10 items-center font-bold text-brand underline-offset-4 hover:underline">Minta akun baru</a>
-                    @endauth
+                <div>
+                    <h2 class="mb-2 text-xs font-bold text-muted">Bidang lomba</h2>
+                    <ul class="flex max-w-xs flex-wrap gap-x-4">
+                        @foreach ($bidangFooter as [$nama, $slug, $warna])
+                            <li style="--lomba: {{ $warna }}">
+                                <a href="{{ route('lomba.index', ['bidang' => $slug]) }}" class="inline-flex min-h-9 items-center gap-1.5 font-medium text-text/85 underline-offset-4 hover:text-text hover:underline">
+                                    <span class="size-2 rounded-full bg-[color:var(--lomba)]" aria-hidden="true"></span>{{ $nama }}
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
             </div>
         </div>
 
         <div class="border-t border-line">
-            <div class="container-lebar flex flex-col items-center justify-between gap-3 py-5 text-sm text-muted sm:flex-row">
-                <p>&copy; {{ now()->year }} Komunitas Penalaran AKSARA PENS. Versi demo.</p>
-                <a href="#konten" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 font-semibold text-text transition hover:border-brand">
-                    Kembali ke atas
-                    <x-icon name="arrow-right" class="size-4 -rotate-90" />
-                </a>
+            <div class="container-lebar flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 text-xs text-muted">
+                <p>&copy; {{ now()->year }} Komunitas Penalaran AKSARA PENS</p>
+                <div class="flex items-center gap-4">
+                    @auth
+                        <a href="{{ route('dashboard') }}" class="inline-flex min-h-9 items-center font-bold text-brand underline-offset-4 hover:underline">Buka dashboard</a>
+                    @else
+                        <a href="{{ route('login') }}" class="inline-flex min-h-9 items-center font-bold text-brand underline-offset-4 hover:underline">Masuk</a>
+                        <a href="{{ route('register') }}" class="inline-flex min-h-9 items-center font-bold text-brand underline-offset-4 hover:underline">Minta akun</a>
+                    @endauth
+                    <a href="#konten" class="inline-flex min-h-9 items-center font-semibold text-text underline-offset-4 hover:underline">Ke atas</a>
+                </div>
             </div>
         </div>
     </footer>

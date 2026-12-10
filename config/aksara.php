@@ -84,6 +84,7 @@ return [
     'rate_limit' => [
         'login_per_menit' => 5,
         'register_per_jam' => 5,
+        'lupa_password_per_jam' => 5,
         'unggah_per_menit' => 20,
         'umum_per_menit' => 120,
     ],

@@ -80,6 +80,8 @@
      * (terendah 5:1 di titik cahaya #4A5FF2). Cahaya ditaruh di kanan atas, jauh dari teks.
      */
     --latar-panggung: radial-gradient(70% 80% at 92% 8%, #4a5ff2, transparent 70%), #3448e6;
+    /* Ajakan penutup: biru dalam merek, sama dengan sebelumnya di terang. */
+    --latar-penutup: #1709e2;
 
     /* Seksi bidang: warna bidang aktif dicampur ke kertas (terang) atau navy (gelap). */
     --tint-dasar: #ffffff;
@@ -112,8 +114,17 @@
 
     --campur-lomba: 85%;
 
-    /* Di gelap panggung memakai biru dalam resmi dengan cahaya #536DFE (DESIGN.md §3). */
-    --latar-panggung: radial-gradient(70% 80% at 92% 8%, rgb(83 109 254 / 0.6), transparent 70%), #1709e2;
+    /*
+     * Di gelap panggung tidak memakai #1709E2 polos (terlalu neon di atas navy). Gradien biru tua
+     * dengan cahaya #536DFE tipis tetap terbaca sebagai biru AKSARA tetapi menyatu dengan base.
+     * Putih di titik paling terang (cahaya di atas #1B2BB0) tetap di atas 8:1.
+     */
+    --latar-panggung:
+        radial-gradient(60% 70% at 88% 10%, rgb(83 109 254 / 0.38), transparent 70%),
+        linear-gradient(165deg, #1b2bb0 0%, #13208a 55%, #0c1662 100%);
+    --latar-penutup:
+        radial-gradient(50% 80% at 50% 0%, rgb(83 109 254 / 0.35), transparent 70%),
+        linear-gradient(180deg, #121f86 0%, #0a1250 100%);
 
     --tint-dasar: #010c2b;
     --tint-kadar: 22%;
@@ -230,8 +241,13 @@
         color: #fff;
     }
 
+    .bg-penutup {
+        background: var(--latar-penutup);
+        color: #fff;
+    }
+
     .bg-panggung :focus-visible,
-    .bg-brand-deep :focus-visible {
+    .bg-penutup :focus-visible {
         outline-color: #fff;
     }
 
@@ -254,6 +270,22 @@
     .bg-tint-lomba {
         background-color: color-mix(in oklab, var(--lomba) var(--tint-kadar), var(--tint-dasar));
         transition: background-color 0.45s var(--ease-lembut);
+    }
+
+    /*
+     * Di gelap, warna bidang yang dicampur ke navy jadi kusam (hijau-teal, cokelat). Sebagai gantinya
+     * latar tetap navy dan warna bidang hadir sebagai cahaya di belakang panggung logo.
+     */
+    [data-theme='dark'] .bg-tint-lomba {
+        /* Navy yang lebih terang dan diwarnai tipis oleh bidang, supaya tidak menyatu dengan seksi tetangga. */
+        background-color: color-mix(in oklab, var(--lomba) 10%, #0f1f55);
+        background-image: radial-gradient(50% 60% at 24% 62%, color-mix(in oklab, var(--lomba) 32%, transparent), transparent 72%);
+    }
+
+    @media (max-width: 1023px) {
+        [data-theme='dark'] .bg-tint-lomba {
+            background-image: radial-gradient(90% 40% at 50% 42%, color-mix(in oklab, var(--lomba) 30%, transparent), transparent 72%);
+        }
     }
 
     /* Latar halaman besar (hero, login): cahaya biru resmi di gelap, sapuan biru lembut di terang. */
@@ -386,6 +418,47 @@
         transition: transform 0.25s var(--ease-lembut);
     }
 
+    /*
+     * Aksa penjaga di halaman akun: sayap naik menutup mata saat password diisi, sayap kiri turun
+     * sedikit saat password ditampilkan (mengintip), dan seluruh badan bergoyang sekali saat ada galat.
+     */
+    .aksa-tangan-kiri,
+    .aksa-tangan-kanan {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: transform 0.4s var(--ease-pegas);
+    }
+
+    .aksa-tutup .aksa-tangan-kiri,
+    .aksa-intip .aksa-tangan-kiri {
+        transform: translate(96px, -116px) rotate(-18deg) scale(1.6);
+    }
+
+    .aksa-intip .aksa-tangan-kiri {
+        transform: translate(96px, -30px) rotate(-18deg) scale(1.6);
+    }
+
+    .aksa-tutup .aksa-tangan-kanan,
+    .aksa-intip .aksa-tangan-kanan {
+        transform: translate(-34px, -130px) rotate(38deg) scale(1.6);
+    }
+
+    .aksa-goyang {
+        animation: goyang 0.5s ease-in-out;
+    }
+
+    @keyframes goyang {
+        20%,
+        60% {
+            transform: rotate(-6deg);
+        }
+
+        40%,
+        80% {
+            transform: rotate(6deg);
+        }
+    }
+
     /* Maskot bidang melompat setiap kali panelnya tampil (animasi CSS diputar ulang saat display berubah). */
     .animate-lompat {
         animation: lompat 0.7s var(--ease-pegas);
@@ -444,6 +517,9 @@
     @media (prefers-reduced-motion: reduce) {
         .animate-sapa,
         .animate-lompat,
+        .aksa-goyang,
+        .aksa-tangan-kiri,
+        .aksa-tangan-kanan,
         .aksa-lambai,
         .aksa-lambai .aksa-sayap,
         .aksa-lambai .aksa-lampu,

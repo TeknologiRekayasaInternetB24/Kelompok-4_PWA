@@ -61,11 +61,13 @@
     {{-- Paruh --}}
     <path d="M286 412c9-6 19-6 28 0-3 13-8 24-14 34-6-10-11-21-14-34Z" fill="#FFFB00" />
 
-    {{-- Sayap kiri --}}
-    <g transform="rotate(18 130 505)">
-        <ellipse cx="130" cy="505" rx="38" ry="63" fill="#1709E2" />
-        <path d="M123 476v31h16" stroke="#2DDBB2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-        <circle cx="123" cy="474" r="5" fill="#2DDBB2" />
+    {{-- Sayap kiri (pembungkus aksa-tangan-* digerakkan CSS saat Aksa menutup mata di halaman akun) --}}
+    <g class="aksa-tangan-kiri">
+        <g transform="rotate(18 130 505)">
+            <ellipse cx="130" cy="505" rx="38" ry="63" fill="#1709E2" />
+            <path d="M123 476v31h16" stroke="#2DDBB2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="123" cy="474" r="5" fill="#2DDBB2" />
+        </g>
     </g>
 
     {{-- Kaki --}}
@@ -73,7 +75,9 @@
     <ellipse cx="350" cy="612" rx="30" ry="13" fill="#FFFB00" />
 
     {{-- Sayap kanan (melambai) --}}
-    <g class="aksa-sayap">
-        <ellipse cx="408" cy="518" rx="38" ry="62" fill="#1709E2" transform="rotate(-38 408 518)" />
+    <g class="aksa-tangan-kanan">
+        <g class="aksa-sayap">
+            <ellipse cx="408" cy="518" rx="38" ry="62" fill="#1709E2" transform="rotate(-38 408 518)" />
+        </g>
     </g>
 </svg>

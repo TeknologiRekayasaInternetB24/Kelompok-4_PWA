@@ -1,6 +1,6 @@
 <x-layouts.auth title="Minta Akun">
-    <h1 class="text-2xl lg:text-[28px]">Permintaan Akun</h1>
-    <p class="mt-1 mb-6 text-sm text-muted">Akun akan aktif setelah diverifikasi admin AKSARA.</p>
+    <h1 class="text-center text-2xl lg:text-[28px]">Permintaan Akun</h1>
+    <p class="mt-1 mb-6 text-center text-sm text-muted">Akun akan aktif setelah diverifikasi admin AKSARA.</p>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
