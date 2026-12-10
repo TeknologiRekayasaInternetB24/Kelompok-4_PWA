@@ -1,0 +1,209 @@
+import Alpine from 'alpinejs';
+import focus from '@alpinejs/focus';
+
+window.Alpine = Alpine;
+
+/**
+ * Konfirmasi sebelum submit form berbahaya: <form data-confirm="Yakin?">
+ */
+document.addEventListener('submit', (event) => {
+    const message = event.target.dataset?.confirm;
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+        return;
+    }
+
+    const button = event.submitter;
+    if (button && !event.defaultPrevented) {
+        button.setAttribute('aria-busy', 'true');
+        button.dataset.loading = 'true';
+    }
+});
+
+/**
+ * Tema terang/gelap. Nilai awal dipasang skrip di <head>; di sini hanya mengganti dan menyimpan.
+ * Bila pengguna belum pernah memilih, perubahan tema sistem diikuti langsung.
+ */
+Alpine.data('tema', () => ({
+    gelap: document.documentElement.dataset.theme === 'dark',
+    init() {
+        const sistem = window.matchMedia('(prefers-color-scheme: dark)');
+        sistem.addEventListener('change', (event) => {
+            let tersimpan = null;
+            try {
+                tersimpan = localStorage.getItem('aksara-tema');
+            } catch (e) {}
+            if (!tersimpan) {
+                this.pasang(event.matches ? 'dark' : 'light', false);
+            }
+        });
+        window.addEventListener('tema-berganti', (event) => {
+            this.gelap = event.detail === 'dark';
+        });
+    },
+    ganti() {
+        this.pasang(this.gelap ? 'light' : 'dark', true);
+    },
+    pasang(tema, simpan) {
+        document.documentElement.dataset.theme = tema;
+        if (simpan) {
+            try {
+                localStorage.setItem('aksara-tema', tema);
+            } catch (e) {}
+        }
+        window.dispatchEvent(new CustomEvent('tema-berganti', { detail: tema }));
+    },
+}));
+
+/**
+ * Menu publik: menandai bagian beranda yang sedang terlihat (<section data-spy="kunci">).
+ * Di halaman lain, menu aktif ditentukan server lewat `awal`.
+ * `melayang` bernilai true setelah halaman digulir, untuk mengubah header menjadi kapsul melayang.
+ */
+Alpine.data('scrollspy', (awal = null, diBeranda = false) => ({
+    open: false,
+    aktif: awal,
+    melayang: false,
+    init() {
+        const cekGulir = () => {
+            this.melayang = window.scrollY > 24;
+        };
+        cekGulir();
+        window.addEventListener('scroll', cekGulir, { passive: true });
+
+        if (!diBeranda) {
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        this.aktif = entry.target.dataset.spy;
+                    }
+                });
+            },
+            { rootMargin: '-45% 0px -50% 0px' },
+        );
+
+        document.querySelectorAll('[data-spy]').forEach((section) => observer.observe(section));
+    },
+}));
+
+const kurangiGerak = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Putar ulang animasi kelas CSS pada elemen (hapus, paksa reflow, pasang lagi).
+ */
+const putarUlang = (element, kelas) => {
+    element.classList.remove(kelas);
+    void element.getBoundingClientRect();
+    element.classList.add(kelas);
+};
+
+/**
+ * Aksa di hero beranda: pupil mengikuti kursor, disentuh melambai dan berganti sapaan,
+ * dan menyapa saat tema berganti. `sapaan` adalah daftar kalimat dari server.
+ */
+Alpine.data('aksa', (sapaan = [], sapaanTema = {}) => ({
+    indeks: 0,
+    teks: sapaan[0] ?? '',
+    init() {
+        const svg = this.$refs.svg;
+        window.addEventListener('tema-berganti', (event) => {
+            this.teks = sapaanTema[event.detail] ?? this.teks;
+            putarUlang(svg, 'aksa-lambai');
+        });
+
+        if (kurangiGerak() || !window.matchMedia('(pointer: fine)').matches) {
+            return;
+        }
+
+        let antre = false;
+        window.addEventListener(
+            'pointermove',
+            (event) => {
+                if (antre) {
+                    return;
+                }
+                antre = true;
+                requestAnimationFrame(() => {
+                    antre = false;
+                    const kotak = svg.getBoundingClientRect();
+                    const batas = (nilai) => Math.max(-1, Math.min(1, nilai));
+                    const x = batas((event.clientX - (kotak.left + kotak.width / 2)) / (window.innerWidth / 2));
+                    const y = batas((event.clientY - (kotak.top + kotak.height * 0.55)) / (window.innerHeight / 2));
+                    svg.style.setProperty('--mata-x', `${(x * 14).toFixed(1)}px`);
+                    svg.style.setProperty('--mata-y', `${(y * 10).toFixed(1)}px`);
+                });
+            },
+            { passive: true },
+        );
+    },
+    sentuh() {
+        this.indeks = (this.indeks + 1) % sapaan.length;
+        this.teks = sapaan[this.indeks];
+        putarUlang(this.$refs.svg, 'aksa-lambai');
+    },
+}));
+
+/**
+ * Panggung bidang lomba: tab ARIA dengan panah kiri/kanan, Home, dan End.
+ * `warna` adalah warna tiap bidang; latar seksi ikut warna tab aktif lewat --lomba.
+ */
+Alpine.data('panggungBidang', (warna = []) => ({
+    aktif: 0,
+    get gaya() {
+        return `--lomba: ${warna[this.aktif]}`;
+    },
+    pilih(indeks, fokus = false) {
+        this.aktif = (indeks + warna.length) % warna.length;
+        if (fokus) {
+            this.$nextTick(() => this.$refs[`tab${this.aktif}`]?.focus());
+        }
+    },
+    tombol(event) {
+        const arah = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (arah) {
+            event.preventDefault();
+            this.pilih(this.aktif + arah, true);
+        } else if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            this.pilih(event.key === 'Home' ? 0 : warna.length - 1, true);
+        }
+    },
+    miring(event) {
+        if (kurangiGerak() || event.pointerType !== 'mouse') {
+            return;
+        }
+        const kotak = event.currentTarget.getBoundingClientRect();
+        const x = (event.clientX - kotak.left) / kotak.width - 0.5;
+        event.currentTarget.style.setProperty('--miring', `${(x * 12).toFixed(1)}deg`);
+    },
+}));
+
+/**
+ * Elemen [data-muncul] memudar masuk saat digulir ke layar. Tanpa JS atau bila pengguna
+ * memilih kurangi gerakan, elemen langsung tampil.
+ */
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('muncul');
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+    );
+
+    document.querySelectorAll('[data-muncul]').forEach((element) => {
+        element.classList.add('siap-muncul');
+        observer.observe(element);
+    });
+}
+
+Alpine.plugin(focus);
+Alpine.start();
