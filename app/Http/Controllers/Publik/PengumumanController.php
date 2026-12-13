@@ -6,20 +6,22 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pengumuman;
-use App\Services\PengumumanService;
-use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
+/**
+ * Pengumuman tampil di beranda. Rute lama tetap hidup supaya tautan yang sudah tersebar tidak mati.
+ */
 class PengumumanController extends Controller
 {
-    public function index(PengumumanService $service): View
+    public function index(): RedirectResponse
     {
-        return view('publik.pengumuman.index', ['pengumuman' => $service->paginatePublik()]);
+        return redirect()->to(route('beranda').'#pengumuman');
     }
 
-    public function show(Pengumuman $pengumuman): View
+    public function show(Pengumuman $pengumuman): RedirectResponse
     {
         $this->authorize('view', $pengumuman);
 
-        return view('publik.pengumuman.show', ['pengumuman' => $pengumuman->load(['lomba.bidang', 'penulis'])]);
+        return redirect()->to(route('beranda').'#pengumuman-'.$pengumuman->id);
     }
 }

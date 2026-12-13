@@ -443,7 +443,7 @@
                     @endforeach
                 </ul>
                 <p class="mt-6 text-sm text-text/85">Syarat dan komponen yang dapat didanai akan diumumkan melalui
-                    <a href="{{ route('pengumuman.index') }}" class="font-bold text-brand underline underline-offset-4">halaman pengumuman</a>.</p>
+                    <a href="#pengumuman" class="font-bold text-brand underline underline-offset-4">pengumuman</a>.</p>
             </div>
 
             <ol class="grid gap-3 sm:grid-cols-2">
@@ -467,21 +467,82 @@
         </div>
     </section>
 
-    {{-- 8. Pengumuman --}}
-    <section class="container-lebar py-16 lg:py-24">
-        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <p class="halte">Kabar komunitas</p>
-                <h2 class="text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[1.05]">Pengumuman terbaru</h2>
-            </div>
-            <a href="{{ route('pengumuman.index') }}" class="inline-flex min-h-11 items-center gap-1.5 font-bold text-brand underline-offset-4 hover:underline">Semua pengumuman</a>
-        </div>
-        <div class="grid gap-4 md:grid-cols-3">
-            @forelse ($pengumuman as $p)
-                @include('publik.pengumuman._card', ['p' => $p, 'utama' => $loop->first])
-            @empty
-                <x-empty-state class="md:col-span-3" icon="megaphone" title="Belum ada pengumuman" message="Pengumuman dari pengurus AKSARA akan tampil di sini." />
-            @endforelse
+    {{--
+        Pengumuman langsung di beranda (tidak ada halaman terpisah). Yang disematkan atau terbaru tampil penuh
+        di kartu panggung biru; sisanya bisa dibuka di tempat. Tautan #pengumuman-{id} membuka butirnya.
+    --}}
+    @php
+        $sorotan = $pengumuman->first();
+        $lainnya = $pengumuman->skip(1);
+    @endphp
+    <section id="pengumuman" data-spy="pengumuman" x-data="pengumumanTerbuka" class="scroll-mt-20 bg-surface">
+        <div class="container-lebar py-16 lg:py-24">
+            <p class="halte">Kabar komunitas</p>
+            <h2 class="text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[1.05]">Pengumuman</h2>
+
+            @if ($sorotan)
+                <div class="mt-10 grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+                    <article id="pengumuman-{{ $sorotan->id }}" class="bg-panggung scroll-mt-28 rounded-[28px] p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center gap-2 text-sm text-white/85">
+                            @if ($sorotan->disematkan)
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-aksara px-3 py-1 text-xs font-extrabold text-ink"><x-icon name="pin" class="size-3.5" /> Disematkan</span>
+                            @else
+                                <span class="rounded-full bg-aksara px-3 py-1 text-xs font-extrabold text-ink">Terbaru</span>
+                            @endif
+                            <time datetime="{{ $sorotan->terbit_pada->toIso8601String() }}">{{ $sorotan->terbit_pada->translatedFormat('d F Y') }}</time>
+                        </div>
+                        <h3 class="mt-4 text-2xl leading-tight font-extrabold text-white lg:text-3xl">{{ $sorotan->judul }}</h3>
+                        <p class="prose-aksara mt-4 leading-relaxed text-white">{{ $sorotan->isi }}</p>
+                        <div class="mt-6 flex flex-wrap items-center gap-3 text-sm text-white/85">
+                            @if (config('aksara.privasi.tampilkan_penulis'))
+                                <span>Oleh {{ $sorotan->penulis->nama }}</span>
+                            @endif
+                            @if ($sorotan->lomba)
+                                <a href="{{ route('lomba.show', $sorotan->lomba) }}" style="--lomba: {{ $sorotan->lomba->bidang->warna }}"
+                                    class="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 font-bold text-ink transition hover:bg-white/90">
+                                    <span class="size-2.5 rounded-full bg-[color:var(--lomba)]" aria-hidden="true"></span>{{ $sorotan->lomba->nama }}
+                                </a>
+                            @endif
+                        </div>
+                    </article>
+
+                    @if ($lainnya->isNotEmpty())
+                        <ul class="grid gap-3">
+                            @foreach ($lainnya as $p)
+                                <li style="--lomba: {{ $p->lomba?->bidang->warna ?? '#536DFE' }}">
+                                    <details id="pengumuman-{{ $p->id }}" class="group scroll-mt-28 rounded-[24px] bg-base ring-1 ring-line transition open:ring-2 open:ring-[color:var(--lomba)]">
+                                        <summary class="flex cursor-pointer list-none items-center gap-4 p-4 [&::-webkit-details-marker]:hidden">
+                                            <span class="flex w-14 shrink-0 flex-col items-center rounded-[14px] bg-[color-mix(in_oklab,var(--lomba)_65%,white)] py-1.5 text-ink">
+                                                <span class="text-xl leading-none font-extrabold tabular-nums">{{ $p->terbit_pada->format('d') }}</span>
+                                                <span class="text-[11px] font-bold">{{ $p->terbit_pada->translatedFormat('M') }}</span>
+                                            </span>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block font-bold leading-snug">{{ $p->judul }}</span>
+                                                <span class="block truncate text-xs text-muted">{{ $p->lomba?->bidang->nama ?? 'Umum' }}@if (config('aksara.privasi.tampilkan_penulis')) · {{ $p->penulis->nama }}@endif</span>
+                                            </span>
+                                            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-surface transition group-open:rotate-45" aria-hidden="true"><x-icon name="plus" class="size-4" /></span>
+                                        </summary>
+                                        <div class="px-4 pb-5 sm:pl-[5.5rem]">
+                                            <p class="prose-aksara text-text/85">{{ $p->isi }}</p>
+                                            @if ($p->lomba)
+                                                <a href="{{ route('lomba.show', $p->lomba) }}" class="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-brand underline-offset-4 hover:underline">
+                                                    Lihat {{ $p->lomba->nama }} <x-icon name="chevron-right" class="size-4" />
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </details>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            @else
+                <div class="mt-10 flex items-center gap-5 rounded-[28px] bg-base p-6">
+                    <x-aksa class="w-20 shrink-0" aria-hidden="true" />
+                    <p><span class="block font-bold">Belum ada pengumuman.</span>
+                        <span class="text-sm text-muted">Kabar dari pengurus AKSARA akan tampil di sini.</span></p>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -498,7 +559,7 @@
             ['Format dan ukuran berkas apa yang diterima?', 'Format '.strtoupper(collect(config('aksara.berkas.ekstensi'))->join(', ')).' dengan ukuran maksimal '.(config('aksara.berkas.maks_kb') / 1024).' MB per berkas.'],
         ];
     @endphp
-    <section id="faq" class="container-lebar pb-16 lg:pb-28">
+    <section id="faq" class="container-lebar py-16 lg:py-28">
         <div class="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
             <div class="lg:sticky lg:top-28 lg:self-start">
                 <p class="halte">Tanya jawab</p>

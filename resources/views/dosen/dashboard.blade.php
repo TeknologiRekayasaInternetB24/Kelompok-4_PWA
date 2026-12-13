@@ -1,9 +1,27 @@
 <x-layouts.app title="Dashboard Dosen">
-    <x-page-header :title="'Selamat datang, '.auth()->user()->nama" subtitle="Ringkasan tim binaan dan tugas review Anda.">
-        <x-slot:actions>
-            <x-button :href="route('dosen.bimbingan.create')" icon="plus">Jadwalkan Bimbingan</x-button>
-        </x-slot:actions>
-    </x-page-header>
+    {{-- @fitur Beranda Dosen: hero biru gaya landing, lalu ringkasan dan kartu dashboard. --}}
+    <x-slot:hero>
+        <div class="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+            <div class="min-w-0">
+                <p class="font-semibold text-white/85">Beranda Dosen</p>
+                <h1 class="mt-2 text-[clamp(2.25rem,1.4rem+3vw,4rem)] leading-[1.02] tracking-[-0.03em] text-white">
+                    Selamat datang, <span class="stabilo">{{ auth()->user()->namaSapaan() }}</span>
+                </h1>
+                <p class="mt-4 max-w-[38rem] text-[clamp(1rem,0.95rem+0.3vw,1.1875rem)] leading-relaxed text-white">
+                    @if ($drafMenunggu->isNotEmpty() || $pendaftaranMenunggu->isNotEmpty())
+                        Ada <span class="font-bold">{{ $drafMenunggu->count() }} draf</span> menunggu review dan <span class="font-bold">{{ $pendaftaranMenunggu->count() }} berkas</span> menunggu verifikasi.
+                    @else
+                        Semua draf dan berkas sudah ditangani. Ringkasan tim binaan Anda ada di bawah.
+                    @endif
+                </p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <x-tombol-pil :href="route('dosen.bimbingan.create')" icon="plus">Jadwalkan Bimbingan</x-tombol-pil>
+                    <x-tombol-pil :href="route('dosen.draf.index')" variant="garis-terang">Review draf</x-tombol-pil>
+                </div>
+            </div>
+            <x-aksa class="hidden w-36 shrink-0 md:block lg:w-44 xl:w-52" aria-hidden="true" />
+        </div>
+    </x-slot:hero>
 
     <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <x-stat label="Tim binaan" :value="$tim->count()" icon="users" :href="route('dosen.tim.index')" />

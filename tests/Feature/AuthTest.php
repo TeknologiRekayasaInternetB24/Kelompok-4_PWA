@@ -4,6 +4,8 @@ use App\Enums\Peran;
 use App\Enums\StatusAkun;
 use App\Models\AuditLog;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 it('mengarahkan pengguna aktif ke dashboard sesuai peran', function (Peran $peran, string $tujuan) {
     $user = buatPengguna($peran);
@@ -50,6 +52,8 @@ it('membatasi laju percobaan login', function () {
 });
 
 it('membuat permintaan akun berstatus menunggu tanpa role, mengabaikan field role dari form', function () {
+    Storage::fake(config('aksara.berkas.disk'));
+
     $this->post('/register', [
         'nama' => 'Calon Admin',
         'email' => 'calon@pens.ac.id',
@@ -57,6 +61,7 @@ it('membuat permintaan akun berstatus menunggu tanpa role, mengabaikan field rol
         'peran_diminta' => 'mahasiswa',
         'password' => 'rahasia123',
         'password_confirmation' => 'rahasia123',
+        'ktm' => UploadedFile::fake()->image('ktm.jpg'),
         'role' => 'admin',
         'status_akun' => 'aktif',
     ])->assertRedirect(route('login'));

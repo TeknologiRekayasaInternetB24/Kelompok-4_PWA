@@ -54,9 +54,26 @@
         <circle cx="374" cy="395" r="6" fill="#fff" />
     </g>
 
+    {{--
+        Ekspresi tambahan, tersembunyi secara bawaan. Kelas aksa-senang / aksa-kedip pada <svg> menutup mata
+        terbuka dengan warna badan lalu menggambar mata melengkung. Dipakai Alpine.data('aksaSapa').
+    --}}
+    <g class="aksa-ekspresi aksa-mata-senang">
+        <circle cx="226" cy="385" r="63" fill="#536DFE" />
+        <circle cx="374" cy="385" r="63" fill="#536DFE" />
+        <path d="M188 402c18-36 58-36 76 0" stroke="#010C2B" stroke-width="12" stroke-linecap="round" />
+        <path d="M336 402c18-36 58-36 76 0" stroke="#010C2B" stroke-width="12" stroke-linecap="round" />
+    </g>
+    <g class="aksa-ekspresi aksa-mata-kedip">
+        <circle cx="374" cy="385" r="63" fill="#536DFE" />
+        <path d="M336 392c24 18 52 18 76 0" stroke="#010C2B" stroke-width="12" stroke-linecap="round" />
+    </g>
+
     {{-- Alis terangkat --}}
-    <path d="M180 316c22-14 46-17 68-7" stroke="#010C2B" stroke-width="9" stroke-linecap="round" />
-    <path d="M352 300c22-12 46-11 66 3" stroke="#010C2B" stroke-width="9" stroke-linecap="round" />
+    <g class="aksa-alis">
+        <path d="M180 316c22-14 46-17 68-7" stroke="#010C2B" stroke-width="9" stroke-linecap="round" />
+        <path d="M352 300c22-12 46-11 66 3" stroke="#010C2B" stroke-width="9" stroke-linecap="round" />
+    </g>
 
     {{-- Paruh --}}
     <path d="M286 412c9-6 19-6 28 0-3 13-8 24-14 34-6-10-11-21-14-34Z" fill="#FFFB00" />

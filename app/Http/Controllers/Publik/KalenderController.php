@@ -15,7 +15,7 @@ class KalenderController extends Controller
     public function __invoke(Request $request, KalenderService $kalender, BidangLombaService $bidang): View
     {
         return view('publik.kalender', [
-            ...$kalender->bulan($request->string('bulan')->toString() ?: null),
+            ...$kalender->tahun($request->string('bulan')->toString() ?: null),
             'bidang' => $bidang->semua(),
         ]);
     }

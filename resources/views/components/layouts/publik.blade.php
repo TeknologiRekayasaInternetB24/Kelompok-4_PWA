@@ -16,10 +16,12 @@
         $menu = [
             ['beranda', 'Beranda', $beranda.'#beranda', 'beranda'],
             ['tentang', 'Tentang Kami', $beranda.'#tentang', null],
-            ['lomba', 'Detail Lomba', $beranda.'#lomba', 'lomba.*'],
-            ['timeline', 'Timeline', $beranda.'#timeline', 'kalender'],
-            ['pengumuman', 'Pengumuman', route('pengumuman.index'), 'pengumuman.*'],
+            ['lomba', 'Katalog', route('lomba.index'), 'lomba.*'],
+            ['timeline', 'Jadwal', route('kalender'), 'kalender'],
+            ['pengumuman', 'Pengumuman', $beranda.'#pengumuman', null],
         ];
+        /** Mahasiswa & Dosen yang sudah masuk tetap melihat header portal di halaman publik (katalog, kalender). */
+        $portal = in_array(auth()->user()?->peran(), [\App\Enums\Peran::Mahasiswa, \App\Enums\Peran::Dosen], true);
         $aktifAwal = collect($menu)->first(fn ($item) => $item[3] && request()->routeIs($item[3]))[0] ?? null;
     @endphp
 
@@ -28,6 +30,9 @@
         data-melayang dan header menjadi kapsul melayang: satu-satunya elemen dengan bayangan besar di halaman,
         karena memang berada di atas konten.
     --}}
+    @if ($portal)
+    <x-nav-portal />
+    @else
     <header x-data="scrollspy(@js($aktifAwal), @js(request()->routeIs('beranda')))" :data-melayang="melayang"
         class="group fixed inset-x-0 top-0 z-40 transition-[padding] duration-500 ease-[var(--ease-lembut)] data-melayang:px-3 data-melayang:pt-3 sm:data-melayang:px-4">
         <nav class="mx-auto flex h-[72px] max-w-full items-center justify-between gap-3 border-b border-line bg-surface transition-all duration-500 ease-[var(--ease-lembut)] px-[max(clamp(1rem,4vw,4rem),calc((100%-1440px)/2+clamp(1rem,4vw,4rem)))]
@@ -83,75 +88,12 @@
             </ul>
         </div>
     </header>
+    @endif
 
     <main id="konten" tabindex="-1" @class(['flex-1 outline-none', 'pt-[72px]' => ! $overlay, 'bg-glow' => $glow])>
         {{ $slot }}
     </main>
 
-    @php
-        /** @var array<int, array{0: string, 1: string, 2: string}> $bidangFooter [nama, slug, warna] */
-        $bidangFooter = [
-            ['PKM', 'pkm', '#6FE152'],
-            ['Pilmapres', 'pilmapres', '#D1495B'],
-            ['Satria Data', 'satria-data', '#536DFE'],
-            ['Olivia', 'olivia', '#CF7DFF'],
-            ['KMIPN', 'kmipn', '#F2A541'],
-            ['Gemastik', 'gemastik', '#2DDBB2'],
-        ];
-    @endphp
-
-    {{-- Footer ringkas: identitas di kiri, tautan yang benar-benar ada di kanan, satu baris hak cipta. --}}
-    <footer class="border-t border-line bg-surface">
-        <div class="container-lebar flex flex-col gap-6 py-8 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
-            <div class="max-w-sm space-y-3">
-                <x-logo />
-                <p class="flex items-start gap-2 text-sm text-muted">
-                    <x-icon name="map-pin" class="mt-0.5 size-4 shrink-0 text-brand" />
-                    Politeknik Elektronika Negeri Surabaya, Keputih, Sukolilo, Surabaya
-                </p>
-            </div>
-
-            <div class="grid gap-5 text-sm sm:grid-cols-2 lg:flex lg:gap-12">
-                <nav aria-labelledby="footer-jelajahi">
-                    <h2 id="footer-jelajahi" class="mb-2 text-xs font-bold text-muted">Jelajahi</h2>
-                    <ul class="flex max-w-xs flex-wrap gap-x-4">
-                        @foreach ($menu as [$kunci, $label, $href])
-                            <li><a href="{{ $href }}" class="inline-flex min-h-9 items-center font-medium text-text/85 underline-offset-4 hover:text-text hover:underline">{{ $label }}</a></li>
-                        @endforeach
-                        <li><a href="{{ route('lomba.index') }}" class="inline-flex min-h-9 items-center font-medium text-text/85 underline-offset-4 hover:text-text hover:underline">Katalog</a></li>
-                        <li><a href="{{ route('kalender') }}" class="inline-flex min-h-9 items-center font-medium text-text/85 underline-offset-4 hover:text-text hover:underline">Kalender</a></li>
-                    </ul>
-                </nav>
-
-                <div>
-                    <h2 class="mb-2 text-xs font-bold text-muted">Bidang lomba</h2>
-                    <ul class="flex max-w-xs flex-wrap gap-x-4">
-                        @foreach ($bidangFooter as [$nama, $slug, $warna])
-                            <li style="--lomba: {{ $warna }}">
-                                <a href="{{ route('lomba.index', ['bidang' => $slug]) }}" class="inline-flex min-h-9 items-center gap-1.5 font-medium text-text/85 underline-offset-4 hover:text-text hover:underline">
-                                    <span class="size-2 rounded-full bg-[color:var(--lomba)]" aria-hidden="true"></span>{{ $nama }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <div class="border-t border-line">
-            <div class="container-lebar flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3 text-xs text-muted">
-                <p>&copy; {{ now()->year }} Komunitas Penalaran AKSARA PENS</p>
-                <div class="flex items-center gap-4">
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="inline-flex min-h-9 items-center font-bold text-brand underline-offset-4 hover:underline">Buka dashboard</a>
-                    @else
-                        <a href="{{ route('login') }}" class="inline-flex min-h-9 items-center font-bold text-brand underline-offset-4 hover:underline">Masuk</a>
-                        <a href="{{ route('register') }}" class="inline-flex min-h-9 items-center font-bold text-brand underline-offset-4 hover:underline">Minta akun</a>
-                    @endauth
-                    <a href="#konten" class="inline-flex min-h-9 items-center font-semibold text-text underline-offset-4 hover:underline">Ke atas</a>
-                </div>
-            </div>
-        </div>
-    </footer>
+    <x-footer-situs :tautan="collect($menu)->map(fn ($item) => [$item[1], $item[2]])->all()" />
 </body>
 </html>

@@ -112,7 +112,8 @@ Tersedia 4 varian (semua berlatar putih solid dan berwarna biru tua sekitar `#10
 | Peran | Pilihan | Catatan |
 |---|---|---|
 | Font utama | Plus Jakarta Sans | Dipakai pada prototipe PrestasiIn, mudah dibaca di HP. Menunggu persetujuan tim desain |
-| Judul | Font utama, bobot 700 | Wordmark logo memakai serif, tidak perlu ditiru di web |
+| Font judul | Bricolage Grotesque 700/800 | Hanya h1 dan h2. Memberi karakter pada kepala halaman tanpa mengorbankan keterbacaan isi |
+| Judul | h1 dan h2 memakai font judul bobot 800; h3 ke bawah font utama bobot 700 | Wordmark logo memakai serif, tidak perlu ditiru di web |
 | Teks | Bobot 400 dan 500 | |
 
 | Gaya | Ukuran HP | Ukuran desktop |
@@ -229,3 +230,6 @@ Bila ada ekspor maskot transparan resmi, timpa berkas di `public/images/maskot/`
 | 2026-12-10 | Tema gelap diseimbangkan: blok biru tidak lagi #1709E2 polos (terlalu neon di atas navy) tetapi gradien biru tua #1B2BB0 ke #0C1662 dengan cahaya #536DFE tipis (putih minimal 7:1). Ajakan penutup memakai `.bg-penutup`. Seksi bidang di gelap tetap navy dengan cahaya warna bidang di belakang panggung, tab aktif dan papan logo memakai warna bidang yang diredam |
 | 2026-12-10 | Logo resmi dari asset/ (horizontal + ikon favicon) menggantikan logo buatan. Hero tanpa kartu tenggat, diganti deretan wajah maskot yang membuka tab bidang. Tentang: kiri surface, kanan ink (gelap: surface-raised) agar tidak menyatu dengan hero biru. Seksi bidang gelap memakai navy lebih terang bernuansa warna bidang. Footer dipadatkan jadi satu baris identitas + tautan |
 | 2026-12-10 | Halaman akun (login, daftar, lupa & reset password) jadi satu kartu di tengah panggung biru. Aksa duduk di atas kartu: melirik mengikuti ketikan email, menutup mata dengan sayap saat password diisi, mengintip saat password ditampilkan, bergoyang saat ada galat. Lupa password memakai broker bawaan Laravel, pesan sama untuk email terdaftar atau tidak |
+| 2026-12-10 | Katalog, Detail Lomba, dan Jadwal memakai bahasa beranda: kepala panggung biru, warna bidang 65% untuk pita/kotak tanggal, maskot bidang. Jadwal: agenda terdekat di atas, 12 kalender mini setahun (klik bulan/tanggal membuka agendanya), daftar agenda bulan di latar laut. Demo agenda dikurangi jadi 5 di bulan terdekat. Pengumuman pindah ke beranda (#pengumuman, butir bisa dibuka di tempat); rute lama dialihkan |
+| 2026-12-10 | Tipografi dua font: Bricolage Grotesque (700/800) khusus h1 dan h2 untuk karakter, Plus Jakarta Sans (karya Tokotype, Indonesia) tetap untuk isi, formulir, dan dashboard. Pola satu font berkarakter + satu font netral seperti Duolingo/Mailchimp. Dimuat lewat bunny() di vite.config.js, disalin ke server sendiri |
+| 2026-12-10 | Pengaturan Sistem (Super Admin) jadi pusat kendali: grup Akun, Keamanan, Privasi, Tim & berkas, masing-masing baris label + penjelasan + saklar/angka; tombol simpan menempel di bawah; Tindakan darurat (keluarkan semua sesi, bersihkan log) dipisah dengan bingkai merah dan modal konfirmasi. Hapus akun ada di halaman ubah pengguna dengan alasan wajib dan ketik ulang email. Foto profil tampil lewat komponen x-avatar (inisial bila kosong) |
