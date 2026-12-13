@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Models\UmpanBalik;
 use App\Models\User;
+use App\Services\PengaturanService;
 use Carbon\Carbon;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -26,10 +27,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Pengaturan dari Super Admin menimpa bawaan config sebelum apa pun membacanya.
+        $this->app->make(PengaturanService::class)->terapkan();
+
         Carbon::setLocale(config('app.locale'));
         Paginator::defaultView('components.pagination');
 
-        Password::defaults(fn () => Password::min(8));
+        Password::defaults(fn () => Password::min((int) config('aksara.keamanan.password_min')));
 
         ResetPassword::toMailUsing(fn (User $user, string $token): MailMessage => (new MailMessage)
             ->subject('Reset password akun AKSARA')

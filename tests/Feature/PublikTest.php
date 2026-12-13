@@ -103,8 +103,15 @@ it('hanya menampilkan pengumuman yang sudah terbit, yang disematkan teratas', fu
     Pengumuman::factory()->create(['judul' => 'Sematan', 'terbit_pada' => now()->subDays(5), 'disematkan' => true]);
     $terjadwal = Pengumuman::factory()->terjadwal()->create(['judul' => 'Terjadwal']);
 
-    $this->get('/pengumuman')->assertOk()->assertSeeInOrder(['Sematan', 'Biasa'])->assertDontSee('Terjadwal');
+    $this->get('/')->assertOk()->assertSeeInOrder(['Sematan', 'Biasa'])->assertDontSee('Terjadwal');
     $this->get(route('pengumuman.show', $terjadwal))->assertNotFound();
+});
+
+it('mengarahkan tautan pengumuman lama ke bagian pengumuman di beranda', function () {
+    $pengumuman = Pengumuman::factory()->create();
+
+    $this->get('/pengumuman')->assertRedirect(route('beranda').'#pengumuman');
+    $this->get(route('pengumuman.show', $pengumuman))->assertRedirect(route('beranda').'#pengumuman-'.$pengumuman->id);
 });
 
 it('menampilkan tahapan di kalender bulan berjalan', function () {
@@ -115,4 +122,18 @@ it('menampilkan tahapan di kalender bulan berjalan', function () {
 
     $this->get('/kalender')->assertOk()->assertSee('Tenggat Kalender')->assertDontSee('Tahap Draf');
     $this->get('/kalender?bulan=bukan-bulan')->assertOk();
+});
+
+it('menampilkan agenda terdekat di atas dan dua belas bulan di kalender', function () {
+    $lomba = Lomba::factory()->create();
+    TahapanLomba::factory()->for($lomba)->create(['nama_tahap' => 'Agenda Jauh', 'mulai' => now()->addDays(20), 'selesai' => null]);
+    TahapanLomba::factory()->for($lomba)->create(['nama_tahap' => 'Agenda Dekat', 'mulai' => now()->addDays(2), 'selesai' => null]);
+    TahapanLomba::factory()->for($lomba)->create(['nama_tahap' => 'Agenda Lewat', 'mulai' => now()->subDays(40), 'selesai' => null]);
+
+    $respons = $this->get('/kalender')->assertOk()->assertSeeInOrder(['Agenda Dekat', 'Agenda Jauh', 'Kalender '.now()->year]);
+
+    foreach (range(1, 12) as $bulan) {
+        $respons->assertSee(route('kalender', ['bulan' => now()->setMonth($bulan)->format('Y-m')]), false);
+    }
+    expect($respons->viewData('terdekat')->pluck('nama_tahap')->all())->not->toContain('Agenda Lewat');
 });

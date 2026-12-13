@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\AlasanHapusAkun;
 use App\Enums\Peran;
 use App\Enums\StatusAkun;
 use App\Enums\StatusUndangan;
@@ -30,12 +31,12 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $fillable = ['nama', 'email', 'password', 'nim_nip', 'peran_diminta'];
+    protected $fillable = ['nama', 'email', 'password', 'nim_nip', 'program_studi', 'angkatan', 'peran_diminta'];
 
     /**
      * @var list<string>
      */
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'ktm_path'];
 
     protected function casts(): array
     {
@@ -43,6 +44,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'status_akun' => StatusAkun::class,
             'disetujui_pada' => 'datetime',
+            'angkatan' => 'integer',
+            'alasan_hapus' => AlasanHapusAkun::class,
         ];
     }
 
@@ -76,6 +79,44 @@ class User extends Authenticatable
     public function penyetuju(): BelongsTo
     {
         return $this->belongsTo(User::class, 'disetujui_oleh');
+    }
+
+    /**
+     * @fitur Hapus akun: Super Admin yang menghapus akun ini.
+     */
+    public function penghapus(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dihapus_oleh');
+    }
+
+    /**
+     * @fitur Foto profil: alamat foto, atau null bila belum ada atau fitur dimatikan di Pengaturan.
+     * Parameter v berganti saat foto diganti supaya browser tidak memakai salinan lama.
+     */
+    public function urlFoto(): ?string
+    {
+        if ($this->foto === null || ! config('aksara.privasi.foto_profil')) {
+            return null;
+        }
+
+        return route('foto.show', ['user' => $this->id, 'v' => substr(md5($this->foto), 0, 8)]);
+    }
+
+    /**
+     * Nama panggilan untuk sapaan: gelar depan (Dr., Ir.) dan gelar belakang (setelah koma) dibuang,
+     * lalu diambil kata pertama. "Dr. Rina Pratiwi, S.T., M.T." menjadi "Rina".
+     */
+    public function namaSapaan(): string
+    {
+        $kata = collect(explode(' ', trim(explode(',', $this->nama)[0])))
+            ->reject(fn (string $bagian): bool => $bagian === '' || str_ends_with($bagian, '.'));
+
+        return $kata->first() ?? $this->nama;
+    }
+
+    public function inisial(): string
+    {
+        return mb_strtoupper(mb_substr($this->nama, 0, 1));
     }
 
     public function keanggotaan(): HasMany

@@ -3,7 +3,7 @@
 use App\Enums\Peran;
 
 /*
-| Matriks akses RBAC.md §8
+| Matriks akses RBAC.md Â§8
 */
 $area = [
     '/mahasiswa' => ['mahasiswa'],
@@ -40,7 +40,7 @@ it('menerapkan matriks akses per peran', function (string $url, array $boleh) {
 
 it('membuka halaman publik tanpa login', function (string $url) {
     $this->get($url)->assertOk();
-})->with(['/', '/lomba', '/kalender', '/pengumuman', '/login', '/register']);
+})->with(['/', '/lomba', '/kalender', '/login', '/register', '/lupa-password']);
 
 it('membuka halaman profil untuk semua peran', function (Peran $peran) {
     $this->actingAs(buatPengguna($peran))->get(route('profil.edit'))->assertOk();

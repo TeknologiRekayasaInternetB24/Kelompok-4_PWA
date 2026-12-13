@@ -6,8 +6,10 @@ namespace App\Services;
 
 use App\Enums\StatusAkun;
 use App\Models\User;
+use App\Support\BerkasStorage;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -17,14 +19,16 @@ use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
-    public function __construct(private AuditService $audit) {}
+    public function __construct(private AuditService $audit, private BerkasStorage $storage) {}
 
     /**
      * Permintaan akun baru: selalu berstatus `menunggu` dan tanpa role.
      *
+     * @fitur KTM saat minta akun: KTM mahasiswa disimpan di disk privat dan hanya bisa dilihat admin.
+     *
      * @param  array{nama: string, email: string, nim_nip: string, peran_diminta: string, password: string}  $data
      */
-    public function requestAccount(array $data): User
+    public function requestAccount(array $data, ?UploadedFile $ktm = null): User
     {
         $user = User::create([
             'nama' => $data['nama'],
@@ -33,6 +37,10 @@ class AuthService
             'peran_diminta' => $data['peran_diminta'],
             'password' => $data['password'],
         ]);
+
+        if ($ktm !== null) {
+            $user->forceFill(['ktm_path' => $this->storage->store($ktm, 'ktm')['path']])->save();
+        }
 
         $this->audit->record('akun.diminta', $user, ['peran_diminta' => $data['peran_diminta']], $user);
 
@@ -95,9 +103,32 @@ class AuthService
             'nama' => $data['nama'],
             'email' => mb_strtolower($data['email']),
             'nim_nip' => $data['nim_nip'] ?? $user->nim_nip,
+            'program_studi' => $data['program_studi'] ?? null,
+            'angkatan' => $data['angkatan'] ?? null,
         ]);
 
         return $user;
+    }
+
+    /**
+     * @fitur Foto profil: simpan foto baru ke disk privat lalu hapus foto lama.
+     */
+    public function gantiFoto(User $user, UploadedFile $foto): void
+    {
+        $lama = $user->foto;
+        $user->forceFill(['foto' => $this->storage->store($foto, 'foto')['path']])->save();
+        $this->storage->delete($lama);
+
+        $this->audit->record('akun.foto_diganti', $user, [], $user);
+    }
+
+    /**
+     * @fitur Foto profil: kembali ke inisial nama.
+     */
+    public function hapusFoto(User $user): void
+    {
+        $this->storage->delete($user->foto);
+        $user->forceFill(['foto' => null])->save();
     }
 
     public function updatePassword(User $user, string $password): void

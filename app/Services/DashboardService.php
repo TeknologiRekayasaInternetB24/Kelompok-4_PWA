@@ -25,6 +25,7 @@ class DashboardService
         private TimService $tim,
         private PendaftaranService $pendaftaran,
         private PembinaanService $pembinaan,
+        private KalenderService $kalender,
     ) {}
 
     /**
@@ -32,16 +33,12 @@ class DashboardService
      */
     public function mahasiswa(User $user): array
     {
-        $pendaftaran = $this->pendaftaran->milikMahasiswa($user);
-        $lombaIds = $pendaftaran->pluck('lomba_id')->unique();
-
         return [
             'tim' => $this->tim->milikMahasiswa($user),
             'undangan' => $this->tim->undanganMenunggu($user),
-            'pendaftaran' => $pendaftaran,
-            'tenggat' => TahapanLomba::tenggat()->mendatang()
-                ->when($lombaIds->isNotEmpty(), fn (Builder $q) => $q->whereIn('lomba_id', $lombaIds), fn (Builder $q) => $q->lombaPublik())
-                ->with('lomba.bidang')->limit(5)->get(),
+            'pendaftaran' => $this->pendaftaran->milikMahasiswa($user),
+            'terdekat' => $this->kalender->terdekat(8),
+            'timeline' => $this->kalender->duaBelasBulan(),
             'bimbingan' => Bimbingan::mendatang()->whereHas('tim', fn (Builder $t) => $t->milikAnggota($user))->with(['tim', 'dosen'])->limit(5)->get(),
         ];
     }

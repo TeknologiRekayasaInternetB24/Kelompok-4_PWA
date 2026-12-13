@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,32 @@ class TahapanLomba extends Model
     public function lomba(): BelongsTo
     {
         return $this->belongsTo(Lomba::class, 'lomba_id');
+    }
+
+    /**
+     * Jarak tahapan dari hari ini dalam kalimat pendek: "Hari ini", "Besok", "5 hari lagi",
+     * "Sedang berlangsung", atau "Sudah lewat".
+     */
+    public function labelJarak(): string
+    {
+        $hariIni = CarbonImmutable::today();
+        $akhir = $this->selesai ?? $this->mulai;
+
+        if ($akhir->lt($hariIni)) {
+            return 'Sudah lewat';
+        }
+
+        if ($this->mulai->lt($hariIni)) {
+            return 'Sedang berlangsung';
+        }
+
+        $sisa = (int) $hariIni->diffInDays($this->mulai);
+
+        return match ($sisa) {
+            0 => 'Hari ini',
+            1 => 'Besok',
+            default => "{$sisa} hari lagi",
+        };
     }
 
     public function scopeTenggat(Builder $query): void

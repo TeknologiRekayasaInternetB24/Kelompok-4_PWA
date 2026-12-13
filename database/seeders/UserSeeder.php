@@ -36,11 +36,18 @@ class UserSeeder extends Seeder
             ['Nadia Kusuma', 'nadia@aksara.test', '3122600008', Peran::Mahasiswa, Peran::Mahasiswa],
         ];
 
+        /** Program studi demo bergiliran untuk akun mahasiswa; angkatan dari digit 3-4 NRP (3122... = 2022). */
+        $prodiDemo = ['D4 Teknik Informatika', 'D4 Sains Data Terapan', 'D3 Teknik Elektronika', 'D4 Teknik Komputer'];
+        $urutanMahasiswa = 0;
+
         $admin = null;
         foreach ($akun as [$nama, $email, $nim, $peran, $diminta]) {
+            $mahasiswa = $peran === Peran::Mahasiswa;
             $user = User::updateOrCreate(['email' => $email], [
                 'nama' => $nama,
                 'nim_nip' => $nim,
+                'program_studi' => $mahasiswa ? $prodiDemo[$urutanMahasiswa++ % count($prodiDemo)] : null,
+                'angkatan' => $mahasiswa ? 2000 + (int) substr($nim, 2, 2) : null,
                 'peran_diminta' => $diminta->value,
                 'password' => $password,
             ]);

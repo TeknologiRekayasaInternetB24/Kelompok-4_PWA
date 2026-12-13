@@ -49,7 +49,7 @@ return [
 
     'beranda' => [
         'jumlah_tenggat' => 5,
-        'jumlah_pengumuman' => 3,
+        'jumlah_pengumuman' => 12,
         'jumlah_prestasi' => 6,
     ],
 
@@ -87,6 +87,37 @@ return [
         'lupa_password_per_jam' => 5,
         'unggah_per_menit' => 20,
         'umum_per_menit' => 120,
+    ],
+
+    /*
+    | Nilai bawaan yang bisa diubah Super Admin di menu Pengaturan (App\Services\PengaturanService).
+    */
+    'akun' => [
+        'registrasi_dibuka' => true,
+        'ktm_wajib' => true,
+    ],
+
+    'keamanan' => [
+        'password_min' => 8,
+    ],
+
+    'privasi' => [
+        'foto_profil' => true,
+        'tampilkan_penulis' => true,
+        'log_simpan_hari' => 365,
+    ],
+
+    /*
+    | Unggahan pribadi: foto profil dan KTM saat minta akun. Disimpan di disk privat.
+    */
+    'foto' => [
+        'ekstensi' => ['jpg', 'jpeg', 'png', 'webp'],
+        'maks_kb' => 2048,
+    ],
+
+    'ktm' => [
+        'ekstensi' => ['jpg', 'jpeg', 'png', 'pdf'],
+        'maks_kb' => 2048,
     ],
 
     'demo_password' => env('SEED_DEMO_PASSWORD'),

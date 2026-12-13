@@ -1,46 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Portal Lomba Penalaran AKSARA PENS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Portal web untuk Komunitas Penalaran AKSARA di Politeknik Elektronika Negeri Surabaya. Mahasiswa mencari lomba, membentuk tim, mendaftar, dan mengunggah berkas di satu tempat. Dosen membimbing tim dan meninjau draf. Admin mengelola lomba, akun, dan verifikasi.
 
-## About Laravel
+Bidang lomba: PKM, Pilmapres, Satria Data, Olivia, KMIPN, Gemastik.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Dokumentasi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Dokumen | Isi |
+|---|---|
+| [context/README.md](context/README.md) | Konteks: latar belakang, keputusan, aturan kerja, status proyek. **Baca ini dulu** |
+| [context/FITUR.md](context/FITUR.md) | Setiap fitur: cara kerja, aturan, dan letak kodenya |
+| [context/ARCHITECTURE.md](context/ARCHITECTURE.md) | Lapisan kode, alur permintaan, skema data, cara menambah fitur |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Teknologi
 
-## Learning Laravel
+| Bagian | Pilihan |
+|---|---|
+| Backend | PHP 8.4, Laravel 13 |
+| Tampilan | Blade, Tailwind CSS 4, Alpine.js 3, Vite 8 |
+| Database | PostgreSQL (target), SQLite (cukup untuk lokal dan test) |
+| Peran | `spatie/laravel-permission` |
+| Test dan gaya kode | Pest 5, Laravel Pint |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Menjalankan di laptop
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Yang dibutuhkan: PHP 8.4, Composer, dan Node.js 22.12 atau lebih baru. Di Windows, [Laravel Herd](https://herd.laravel.com) sudah menyediakan PHP dan Composer.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**1. Ambil kode dan pasang dependensi**
 
-## Contributing
+```bash
+git clone https://github.com/TeknologiRekayasaInternetB24/Kelompok-4_PWA.git aksara
+cd aksara
+composer install
+npm ci
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**2. Atur `.env`**
 
-## Code of Conduct
+Cara tercepat memakai SQLite. Ubah `DB_CONNECTION`, lalu beri tanda `#` pada lima baris `DB_` lainnya:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```dotenv
+DB_CONNECTION=sqlite
+# DB_HOST=127.0.0.1
+# DB_PORT=5432
+# DB_DATABASE=aksara
+# DB_USERNAME=aksara
+# DB_PASSWORD=
 
-## Security Vulnerabilities
+SEED_DEMO_PASSWORD=isi-password-pilihanmu
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`SEED_DEMO_PASSWORD` wajib diisi karena menjadi password semua akun demo. Nilainya bebas, minimal 8 karakter.
 
-## License
+Kalau memakai PostgreSQL, biarkan `DB_CONNECTION=pgsql`, buat database `aksara`, dan isi `DB_USERNAME` serta `DB_PASSWORD`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**3. Siapkan database dan jalankan**
+
+```bash
+php -r "touch('database/database.sqlite');"   # hanya untuk SQLite
+php artisan migrate --seed
+composer run dev
+```
+
+Buka http://localhost:8000. Perintah `composer run dev` menyalakan server PHP, antrean, dan Vite sekaligus.
+
+> Jangan memakai `composer run setup` untuk instalasi pertama. Perintah itu langsung menjalankan migrasi sebelum `.env` sempat diatur, dan tidak mengisi data demo.
+
+## Akun demo
+
+Password semua akun adalah nilai `SEED_DEMO_PASSWORD` di `.env` masing-masing.
+
+| Peran | Email | Yang bisa dicoba |
+|---|---|---|
+| Super Admin | `superadmin@aksara.test` | Pengaturan sistem, hapus dan pulihkan akun |
+| Admin | `admin@aksara.test` | Setujui akun, kelola lomba, verifikasi |
+| Dosen | `dosen@aksara.test` | Dua tim binaan, draf menunggu review |
+| Mahasiswa | `mahasiswa@aksara.test` | Ketua satu tim, anggota satu tim, satu undangan masuk |
+
+Seeder juga membuat tiga akun yang masih menunggu persetujuan (`yoga@`, `laras@`, `agus@aksara.test`) untuk mencoba alur persetujuan.
+
+## Perintah harian
+
+| Tujuan | Perintah |
+|---|---|
+| Jalankan semua test | `php artisan test --compact` |
+| Jalankan satu file test | `php artisan test --compact tests/Feature/TimTest.php` |
+| Rapikan gaya kode | `vendor/bin/pint --dirty` |
+| Lihat daftar route | `php artisan route:list --except-vendor` |
+| Ulangi database dari awal (**menghapus semua data lokal**) | `php artisan migrate:fresh --seed` |
+| Build aset produksi | `npm run build` |
+| Cari letak sebuah fitur | `git grep "@fitur"` |
+
+Test memakai SQLite di memori, jadi tidak menyentuh database lokal.
+
+## Alur kontribusi
+
+1. Buat cabang dari `main`, misalnya `perbaikan/nama-singkat` atau `fitur/nama-singkat`.
+2. Ikuti pembagian lapisan di [ARCHITECTURE.md](context/ARCHITECTURE.md).
+3. Tambahkan test untuk perilaku yang diubah, lalu pastikan seluruh test lulus.
+4. Jalankan Pint sebelum commit.
+5. Buka pull request ke `main`. Sertakan tangkapan layar HP dan desktop kalau tampilannya berubah.
+
+Repositori ini publik. Jangan commit `.env`, password, KTM, atau data mahasiswa asli.
+
+## Kalau ada masalah
+
+| Gejala | Penyebab dan solusi |
+|---|---|
+| `SEED_DEMO_PASSWORD belum diisi di .env` | Isi nilainya, lalu jalankan `php artisan migrate:fresh --seed` |
+| `Database file at path [aksara] does not exist` | `DB_DATABASE` belum diberi tanda `#` saat memakai SQLite |
+| `Unable to locate file in Vite manifest` | Jalankan `composer run dev` atau `npm run build` |
+| Email reset password tidak masuk | Bawaannya `MAIL_MAILER=log`. Tautannya ada di `storage/logs/laravel.log`. Pengaturan Gmail dijelaskan di `.env.example` |
+| Tautan di email mengarah ke alamat yang salah | Samakan `APP_URL` dengan alamat yang dibuka di browser |
+| Perubahan `config/aksara.php` tidak berpengaruh | Nilai itu mungkin sudah ditimpa lewat menu Pengaturan. Lihat [bagian Pengaturan](context/ARCHITECTURE.md#8-pengaturan-menimpa-config) |

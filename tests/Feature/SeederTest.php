@@ -28,8 +28,11 @@ it('merender seluruh halaman publik dengan data demo', function () {
     $lomba = Lomba::publik()->first();
     $pengumuman = Pengumuman::terbit()->first();
 
-    foreach (['/', '/lomba', '/lomba?bidang=pkm&status=dibuka', '/kalender', '/kalender?bulan='.now()->addMonth()->format('Y-m'), '/pengumuman', route('lomba.show', $lomba), route('pengumuman.show', $pengumuman), '/login', '/register'] as $url) {
+    foreach (['/', '/lomba', '/lomba?bidang=pkm&status=dibuka', '/kalender', '/kalender?bulan='.now()->addMonth()->format('Y-m'), route('lomba.show', $lomba), '/login', '/register'] as $url) {
         $this->get($url)->assertOk();
+    }
+    foreach (['/pengumuman', route('pengumuman.show', $pengumuman)] as $url) {
+        $this->get($url)->assertRedirect();
     }
 });
 

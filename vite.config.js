@@ -12,6 +12,10 @@ export default defineConfig({
                 bunny('Plus Jakarta Sans', {
                     weights: [400, 500, 600, 700, 800],
                 }),
+                // Judul saja (h1, h2): karakter untuk kepala halaman, isi tetap Plus Jakarta Sans.
+                bunny('Bricolage Grotesque', {
+                    weights: [700, 800],
+                }),
             ],
         }),
         tailwindcss(),

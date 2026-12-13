@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dosen;
+use App\Http\Controllers\FotoProfilController;
 use App\Http\Controllers\Mahasiswa;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\Publik;
@@ -46,6 +47,9 @@ Route::middleware(['auth', 'aktif', 'throttle:umum'])->group(function () {
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::put('/profil/password', [ProfilController::class, 'password'])->name('profil.password');
+    Route::put('/profil/foto', [FotoProfilController::class, 'update'])->middleware('throttle:unggah')->name('profil.foto.update');
+    Route::delete('/profil/foto', [FotoProfilController::class, 'destroy'])->name('profil.foto.destroy');
+    Route::get('/foto/{user}', [FotoProfilController::class, 'show'])->name('foto.show');
 
     Route::get('/berkas/{berkas}/unduh', [UnduhController::class, 'berkas'])->name('berkas.download');
     Route::get('/draf/{draf}/unduh', [UnduhController::class, 'draf'])->name('draf.download');
@@ -109,6 +113,7 @@ Route::middleware(['auth', 'aktif', 'throttle:umum'])->group(function () {
         Route::put('pengguna/{pengguna}', [Admin\PenggunaController::class, 'update'])->name('pengguna.update');
         Route::post('pengguna/{pengguna}/setujui', [Admin\PenggunaController::class, 'approve'])->name('pengguna.approve');
         Route::post('pengguna/{pengguna}/tolak', [Admin\PenggunaController::class, 'reject'])->name('pengguna.reject');
+        Route::get('pengguna/{pengguna}/ktm', [Admin\PenggunaController::class, 'ktm'])->name('pengguna.ktm');
 
         Route::get('pendaftaran', [Admin\PendaftaranController::class, 'index'])->name('pendaftaran.index');
         Route::get('pendaftaran/ekspor', [Admin\PendaftaranController::class, 'export'])->name('pendaftaran.export');
@@ -121,6 +126,15 @@ Route::middleware(['auth', 'aktif', 'throttle:umum'])->group(function () {
 
         Route::get('log', Admin\LogController::class)->name('log.index');
 
-        Route::get('pengaturan', Admin\PengaturanController::class)->middleware('role:super_admin')->name('pengaturan.index');
+        // @fitur Pengaturan sistem dan hapus akun: khusus Super Admin.
+        Route::middleware('role:super_admin')->group(function () {
+            Route::get('pengaturan', [Admin\PengaturanController::class, 'index'])->name('pengaturan.index');
+            Route::put('pengaturan', [Admin\PengaturanController::class, 'update'])->name('pengaturan.update');
+            Route::post('pengaturan/keluarkan-sesi', [Admin\PengaturanController::class, 'keluarkanSesi'])->name('pengaturan.sesi');
+            Route::post('pengaturan/bersihkan-log', [Admin\PengaturanController::class, 'bersihkanLog'])->name('pengaturan.log');
+
+            Route::delete('pengguna/{pengguna}', [Admin\PenggunaController::class, 'destroy'])->name('pengguna.destroy');
+            Route::post('pengguna/{pengguna}/pulihkan', [Admin\PenggunaController::class, 'restore'])->withTrashed()->name('pengguna.restore');
+        });
     });
 });

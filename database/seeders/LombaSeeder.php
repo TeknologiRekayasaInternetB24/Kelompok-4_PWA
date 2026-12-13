@@ -49,7 +49,6 @@ class LombaSeeder extends Seeder
             ],
         ];
 
-        $offset = 0;
         foreach ($data as $slug => $daftar) {
             $bidang = BidangLomba::where('slug', $slug)->firstOrFail();
 
@@ -70,37 +69,40 @@ class LombaSeeder extends Seeder
                 ]);
 
                 $lomba->tahapan()->delete();
-                $this->tahapan($lomba, $status, $offset);
-                $offset += 3;
+                $this->agendaDemo($lomba);
             }
         }
     }
 
-    private function tahapan(Lomba $lomba, LombaStatus $status, int $offset): void
+    /**
+     * Agenda demo sengaja sedikit: lima tahapan di bulan terdekat, dihitung dari hari ini supaya
+     * kalender demo selalu terisi tanpa perlu menyunting tanggal.
+     *
+     * @var array<string, array{0: string, 1: int, 2: int|null, 3: bool}>
+     */
+    private const AGENDA_DEMO = [
+        'PKM Riset Eksakta' => ['Batas unggah proposal internal', 3, null, true],
+        'Gemastik Keamanan Siber' => ['Kelas persiapan CTF', 6, 7, false],
+        'Pilmapres Diploma' => ['Batas unggah berkas prestasi', 10, null, true],
+        'KMIPN Pengembangan Perangkat Lunak' => ['Review internal AKSARA', 13, 16, false],
+        'Olivia Bidang Teknologi Informasi' => ['Batas pendaftaran tim', 19, null, true],
+    ];
+
+    private function agendaDemo(Lomba $lomba): void
     {
-        $geser = match ($status) {
-            LombaStatus::Selesai => -120,
-            LombaStatus::Ditutup => -25,
-            default => 0,
-        };
-        $dasar = now()->startOfDay()->addDays($geser + ($offset % 20));
-
-        $tahapan = [
-            ['Pendaftaran dan pembentukan tim', -10, 12, false],
-            ['Batas unggah proposal internal', 14, null, true],
-            ['Review internal AKSARA', 15, 22, false],
-            ['Batas unggah ke laman resmi', 28, null, true],
-            ['Pengumuman finalis', 45, null, false],
-        ];
-
-        foreach ($tahapan as $i => [$nama, $mulai, $selesai, $tenggat]) {
-            $lomba->tahapan()->create([
-                'nama_tahap' => $nama,
-                'mulai' => $dasar->copy()->addDays($mulai)->toDateString(),
-                'selesai' => $selesai !== null ? $dasar->copy()->addDays($selesai)->toDateString() : null,
-                'is_tenggat' => $tenggat,
-                'urutan' => $i + 1,
-            ]);
+        if (! isset(self::AGENDA_DEMO[$lomba->nama])) {
+            return;
         }
+
+        [$nama, $mulai, $selesai, $tenggat] = self::AGENDA_DEMO[$lomba->nama];
+        $hariIni = now()->startOfDay();
+
+        $lomba->tahapan()->create([
+            'nama_tahap' => $nama,
+            'mulai' => $hariIni->copy()->addDays($mulai)->toDateString(),
+            'selesai' => $selesai !== null ? $hariIni->copy()->addDays($selesai)->toDateString() : null,
+            'is_tenggat' => $tenggat,
+            'urutan' => 1,
+        ]);
     }
 }

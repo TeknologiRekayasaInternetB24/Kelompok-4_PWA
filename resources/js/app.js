@@ -148,6 +148,54 @@ Alpine.data('aksa', (sapaan = [], sapaanTema = {}) => ({
 }));
 
 /**
+ * @fitur Aksa menyapa di beranda mahasiswa: kalimat motivasi bergantian tiap 6 detik, tiap kalimat
+ * membawa ekspresi sendiri (kelas aksa-{ekspresi} pada <svg>). Berhenti sementara saat disorot atau
+ * difokus, berhenti sendiri setelah satu putaran, dan bisa dilanjutkan dengan menyentuh Aksa.
+ * Pengguna "kurangi gerakan" tidak mendapat pergantian otomatis.
+ * `kalimat` berbentuk [{ teks, ekspresi }] dari server.
+ */
+Alpine.data('aksaSapa', (kalimat = []) => ({
+    indeks: 0,
+    tertahan: false,
+    putaran: null,
+    get sekarang() {
+        return kalimat[this.indeks] ?? { teks: '', ekspresi: '' };
+    },
+    get kelas() {
+        return this.sekarang.ekspresi ? `aksa-${this.sekarang.ekspresi}` : '';
+    },
+    init() {
+        if (kurangiGerak() || kalimat.length < 2) {
+            return;
+        }
+        this.putaran = setInterval(() => {
+            if (this.tertahan) {
+                return;
+            }
+            this.lanjut();
+            if (this.indeks === 0) {
+                clearInterval(this.putaran);
+            }
+        }, 6000);
+    },
+    destroy() {
+        clearInterval(this.putaran);
+    },
+    lanjut() {
+        this.indeks = (this.indeks + 1) % kalimat.length;
+        putarUlang(this.$refs.svg, 'aksa-lambai');
+    },
+}));
+
+/**
+ * @fitur Teks berjalan tenggat terdekat. Gerak sepenuhnya CSS (.teks-berjalan); Alpine hanya menyimpan
+ * status jeda dari tombol Jeda/Putar (WCAG 2.2.2). Disorot atau difokus juga menahan gerak.
+ */
+Alpine.data('teksBerjalan', () => ({
+    jeda: kurangiGerak(),
+}));
+
+/**
  * Panggung bidang lomba: tab ARIA dengan panah kiri/kanan, Home, dan End.
  * `warna` adalah warna tiap bidang; latar seksi ikut warna tab aktif lewat --lomba.
  */
@@ -286,6 +334,24 @@ Alpine.data('aksaJaga', (adaGalat = false) => ({
             this.pesan = '';
             this.mata(0, 0);
         });
+    },
+}));
+
+/*
+ * Pengumuman di beranda: tautan #pengumuman-{id} (dari detail lomba atau tautan lama) membuka butir
+ * yang ditunjuk dan menggulirnya ke layar.
+ */
+Alpine.data('pengumumanTerbuka', () => ({
+    init() {
+        const buka = () => {
+            const butir = location.hash.startsWith('#pengumuman-') ? document.getElementById(location.hash.slice(1)) : null;
+            if (butir?.tagName === 'DETAILS') {
+                butir.open = true;
+                butir.scrollIntoView({ block: 'center', behavior: kurangiGerak() ? 'auto' : 'smooth' });
+            }
+        };
+        buka();
+        window.addEventListener('hashchange', buka);
     },
 }));
 

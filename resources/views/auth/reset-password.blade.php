@@ -1,6 +1,6 @@
 <x-layouts.auth title="Atur password baru">
     <h1 class="text-center text-2xl lg:text-[28px]">Atur password baru</h1>
-    <p class="mt-1 mb-6 text-center text-sm text-muted">Minimal 8 karakter. Setelah disimpan, masuk dengan password baru ini.</p>
+    <p class="mt-1 mb-6 text-center text-sm text-muted">Minimal {{ config('aksara.keamanan.password_min') }} karakter. Setelah disimpan, masuk dengan password baru ini.</p>
 
     <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
         @csrf

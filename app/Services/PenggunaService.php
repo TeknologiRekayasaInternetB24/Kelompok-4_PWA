@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\AlasanHapusAkun;
 use App\Enums\Peran;
 use App\Enums\StatusAkun;
+use App\Enums\TimStatus;
+use App\Models\Tim;
 use App\Models\User;
+use App\Support\BerkasStorage;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class PenggunaService
 {
-    public function __construct(private AuditService $audit) {}
+    public function __construct(private AuditService $audit, private BerkasStorage $storage) {}
 
     /**
      * @param  array{status?: ?string, peran?: ?string, q?: ?string}  $filter
@@ -23,7 +28,8 @@ class PenggunaService
     {
         return User::query()
             ->with('roles')
-            ->when($filter['status'] ?? null, fn ($q, string $s) => $q->where('status_akun', $s))
+            ->when(($filter['status'] ?? null) === 'terhapus', fn ($q) => $q->onlyTrashed()->with('penghapus'))
+            ->when(! in_array($filter['status'] ?? null, [null, '', 'terhapus'], true), fn ($q) => $q->where('status_akun', $filter['status']))
             ->when($filter['peran'] ?? null, fn ($q, string $p) => $q->role($p))
             ->cari($filter['q'] ?? null)
             ->orderByRaw("CASE WHEN status_akun = 'menunggu' THEN 0 ELSE 1 END")
@@ -131,6 +137,92 @@ class PenggunaService
     {
         if ($peran === Peran::SuperAdmin && ! $admin->isSuperAdmin()) {
             throw ValidationException::withMessages(['peran' => 'Hanya Super Admin yang dapat menetapkan peran Super Admin.']);
+        }
+    }
+
+    /**
+     * @fitur Hapus akun (Super Admin)
+     *
+     * Hapus lunak dengan alasan tercatat. Riwayat tim, pendaftaran, dan bimbingan tetap utuh,
+     * sehingga akun bisa dipulihkan. KTM dan foto ikut dihapus dari penyimpanan demi privasi,
+     * lalu semua sesi akun itu diakhiri.
+     *
+     * @throws ValidationException jika akun masih memegang tanggung jawab aktif
+     */
+    public function hapus(User $user, AlasanHapusAkun $alasan, ?string $catatan, User $admin): void
+    {
+        $this->pastikanBolehDihapus($user, $admin);
+
+        DB::transaction(function () use ($user, $alasan, $catatan, $admin): void {
+            $this->storage->delete($user->ktm_path);
+            $this->storage->delete($user->foto);
+
+            $user->forceFill([
+                'foto' => null,
+                'ktm_path' => null,
+                'alasan_hapus' => $alasan->value,
+                'catatan_hapus' => $catatan,
+                'dihapus_oleh' => $admin->id,
+                'remember_token' => Str::random(60),
+            ])->save();
+            $user->delete();
+
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+            }
+
+            $this->audit->record('akun.dihapus', $user, ['alasan' => $alasan->value, 'catatan' => $catatan], $admin);
+        });
+    }
+
+    /**
+     * @fitur Hapus akun > Pulihkan: kembalikan akun yang terhapus (status tetap seperti sebelum dihapus).
+     */
+    public function pulihkan(User $user, User $admin): void
+    {
+        DB::transaction(function () use ($user, $admin): void {
+            $user->restore();
+            $user->forceFill(['alasan_hapus' => null, 'catatan_hapus' => null, 'dihapus_oleh' => null])->save();
+
+            $this->audit->record('akun.dipulihkan', $user, [], $admin);
+        });
+    }
+
+    /**
+     * Tanggung jawab aktif yang menghalangi penghapusan, sebagai kalimat untuk ditampilkan.
+     *
+     * @return array<int, string>
+     */
+    public function penghalangHapus(User $user): array
+    {
+        $penghalang = [];
+
+        $timDiketuai = Tim::query()->where('ketua_id', $user->id)->where('status', TimStatus::Aktif)->pluck('nama');
+        if ($timDiketuai->isNotEmpty()) {
+            $penghalang[] = 'Masih menjadi ketua tim aktif: '.$timDiketuai->implode(', ').'. Ganti ketua atau bubarkan timnya dulu.';
+        }
+
+        $timBinaan = Tim::query()->where('dosen_pembimbing_id', $user->id)->where('status', TimStatus::Aktif)->pluck('nama');
+        if ($timBinaan->isNotEmpty()) {
+            $penghalang[] = 'Masih membimbing tim aktif: '.$timBinaan->implode(', ').'. Ganti pembimbingnya di menu Tim & Pembimbing.';
+        }
+
+        if ($user->isSuperAdmin() && User::berperan(Peran::SuperAdmin)->count() <= 1) {
+            $penghalang[] = 'Ini satu-satunya Super Admin. Tetapkan Super Admin lain dulu.';
+        }
+
+        return $penghalang;
+    }
+
+    private function pastikanBolehDihapus(User $user, User $admin): void
+    {
+        if ($user->is($admin)) {
+            throw ValidationException::withMessages(['alasan' => 'Anda tidak dapat menghapus akun sendiri.']);
+        }
+
+        $penghalang = $this->penghalangHapus($user);
+        if ($penghalang !== []) {
+            throw ValidationException::withMessages(['alasan' => $penghalang]);
         }
     }
 }

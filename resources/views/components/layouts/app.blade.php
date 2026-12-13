@@ -1,21 +1,12 @@
-@props(['title' => null])
+@props(['title' => null, 'polos' => false])
 @php
     $user = auth()->user();
     $peran = $user->peran();
+
+    /** Mahasiswa & Dosen memakai header portal gaya landing; Admin tetap memakai sidebar. */
+    $portal = in_array($peran, [\App\Enums\Peran::Mahasiswa, \App\Enums\Peran::Dosen], true);
+    /** Menu sidebar Admin; menu Mahasiswa & Dosen ada di components/nav-portal. */
     $menu = match ($peran) {
-        \App\Enums\Peran::Mahasiswa => [
-            ['mahasiswa.dashboard', 'Dashboard', 'home', 'mahasiswa.dashboard'],
-            ['mahasiswa.tim.index', 'Tim Saya', 'users', 'mahasiswa.tim.*'],
-            ['mahasiswa.pendaftaran.index', 'Pendaftaran', 'clipboard', 'mahasiswa.pendaftaran.*'],
-            ['mahasiswa.bimbingan.index', 'Bimbingan', 'academic', 'mahasiswa.bimbingan.*'],
-        ],
-        \App\Enums\Peran::Dosen => [
-            ['dosen.dashboard', 'Dashboard', 'home', 'dosen.dashboard'],
-            ['dosen.tim.index', 'Tim Binaan', 'users', 'dosen.tim.*'],
-            ['dosen.draf.index', 'Review Draf', 'document', 'dosen.draf.*'],
-            ['dosen.bimbingan.index', 'Jadwal Bimbingan', 'calendar', 'dosen.bimbingan.*'],
-            ['dosen.pendaftaran.index', 'Verifikasi Berkas', 'shield', 'dosen.pendaftaran.*'],
-        ],
         \App\Enums\Peran::Admin, \App\Enums\Peran::SuperAdmin => array_values(array_filter([
             ['admin.dashboard', 'Dashboard', 'home', 'admin.dashboard'],
             ['admin.bidang.index', 'Bidang Lomba', 'tag', 'admin.bidang.*'],
@@ -35,6 +26,40 @@
 <head>
     <x-layouts.head :title="$title" />
 </head>
+@if ($portal)
+<body class="flex min-h-screen flex-col">
+    <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-[10px] focus:bg-primary focus:px-3 focus:py-2 focus:text-white">Lewati ke konten</a>
+
+    <x-nav-portal />
+
+    {{--
+        `polos`: halaman mengatur sendiri seksi penuh layarnya (beranda mahasiswa), tanpa container dan padding.
+        Slot `hero` (opsional): blok biru penuh layar di bawah header, seperti hero landing.
+    --}}
+    @if ($polos)
+        <main id="konten" tabindex="-1" class="flex-1 outline-none">{{ $slot }}</main>
+    @else
+        @isset($hero)
+            <section class="bg-panggung relative overflow-hidden">
+                <div class="container-lebar pt-[calc(72px+2.5rem)] pb-10 lg:pt-[calc(72px+3.5rem)] lg:pb-14">{{ $hero }}</div>
+            </section>
+        @endisset
+
+        <main id="konten" tabindex="-1" @class(['container-lebar flex-1 py-8 outline-none lg:py-12', 'pt-[calc(72px+2rem)] lg:pt-[calc(72px+3rem)]' => ! isset($hero)])>
+            <x-alert />
+            {{ $slot }}
+        </main>
+    @endif
+
+    <x-footer-situs :tautan="[
+        ['Beranda', route('dashboard')],
+        ['Katalog Lomba', route('lomba.index')],
+        ['Jadwal Lomba', route('kalender')],
+        ['Profil', route('profil.edit')],
+        ['Halaman utama AKSARA', route('beranda')],
+    ]" />
+</body>
+@else
 <body x-data="{ sidebar: false }" x-on:keydown.escape.window="sidebar = false" class="min-h-screen">
     <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-[10px] focus:bg-primary focus:px-3 focus:py-2 focus:text-white">Lewati ke konten</a>
 
@@ -77,7 +102,7 @@
         </nav>
         <div class="border-t border-line p-3">
             <div class="flex items-center gap-3 px-2 py-2">
-                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-aksara font-extrabold text-ink" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->nama, 0, 1)) }}</span>
+                <x-avatar :user="$user" />
                 <span class="min-w-0 flex-1">
                     <span class="block truncate text-sm font-bold">{{ $user->nama }}</span>
                     <span class="block truncate text-xs text-muted">{{ $user->email }}</span>
@@ -105,4 +130,5 @@
         </main>
     </div>
 </body>
+@endif
 </html>

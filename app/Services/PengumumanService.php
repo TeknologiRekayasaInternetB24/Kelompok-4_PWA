@@ -23,7 +23,7 @@ class PengumumanService
      */
     public function terbaru(int $jumlah): Collection
     {
-        return Pengumuman::terbit()->urutPublik()->with('lomba.bidang')->limit($jumlah)->get();
+        return Pengumuman::terbit()->urutPublik()->with(['lomba.bidang', 'penulis'])->limit($jumlah)->get();
     }
 
     public function paginateAdmin(): LengthAwarePaginator

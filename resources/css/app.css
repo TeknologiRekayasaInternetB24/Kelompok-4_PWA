@@ -15,6 +15,8 @@
 /* Token tetap: sama di kedua tema (DESIGN.md §2). */
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Font judul (DESIGN.md §5): Bricolage Grotesque memberi karakter, Plus Jakarta Sans tetap untuk isi. */
+    --font-judul: 'Bricolage Grotesque', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
     --color-ink: #010c2b;
     --color-paper: #ffffff;
@@ -97,19 +99,24 @@
         radial-gradient(circle at 80% 70%, rgb(23 9 226 / 0.12), transparent 55%), #f3f5fc;
 }
 
+/*
+ * Tema gelap: slate-indigo yang tenang (tidak biru pekat), jadi blok biru panggung dan aksen kuning
+ * menjadi pusat perhatian, bukan seluruh halaman. Tangga kedalaman: base < laut < surface < raised.
+ * Kontras dicek: teks >= 13:1, muted >= 6.7:1, danger >= 5.7:1 sampai lapisan raised.
+ */
 [data-theme='dark'] {
     color-scheme: dark;
-    --t-base: #010c2b;
-    --t-surface: #0a1740;
-    --t-raised: #12224f;
-    --t-line: #24356b;
-    --t-laut: #071a4d;
-    --t-text: #f3f6ff;
-    --t-muted: #a9b4d6;
+    --t-base: #0b0f1e;
+    --t-surface: #141b31;
+    --t-raised: #1d2541;
+    --t-line: #2b3556;
+    --t-laut: #10162b;
+    --t-text: #f1f4fc;
+    --t-muted: #a4adc8;
     --t-brand: #8b9cff;
     --t-success: #6fe152;
     --t-warning: #f2a541;
-    --t-danger: #ef6b7b;
+    --t-danger: #f47a89;
     --t-info: #8ea0ff;
 
     --campur-lomba: 85%;
@@ -170,6 +177,11 @@
             background-color 0.25s ease,
             color 0.25s ease,
             border-color 0.25s ease;
+    }
+
+    h1,
+    h2 {
+        font-family: var(--font-judul);
     }
 
     h1 {
@@ -419,6 +431,106 @@
     }
 
     /*
+     * Aliran warna beranda portal: biru (hero) -> indigo-ungu (seksi-ungu) -> teal (seksi-teal) -> footer gelap.
+     * Ujung bawah satu seksi sama dengan ujung atas seksi berikutnya, jadi warnanya bersambung, tidak belang.
+     * Token permukaan ditimpa lokal sehingga kartu di dalamnya ikut bernuansa warna seksinya.
+     * --lomba = warna aksen seksi (Olivia untuk timeline, Gemastik untuk status), dipakai lewat text-lomba.
+     * Kontras dicek di dua tema: teks >= 9:1, muted >= 5.9:1, danger >= 4.9:1.
+     */
+    .seksi-ungu {
+        --lomba: #cf7dff;
+        --t-raised: #ece2ff;
+        --t-line: #d9ccf8;
+        background: linear-gradient(180deg, #e8ebff 0%, #efe3ff 100%);
+    }
+
+    .seksi-teal {
+        --lomba: #2ddbb2;
+        --t-raised: #d6f2e9;
+        --t-line: #bfe6da;
+        background: linear-gradient(180deg, #efe3ff 0%, #d9f4ea 100%);
+    }
+
+    [data-theme='dark'] .seksi-ungu {
+        --t-surface: #2c2468;
+        --t-raised: #362d78;
+        --t-line: #4a3f8f;
+        --t-muted: #bcb6e0;
+        --t-brand: #a5b1ff;
+        --t-info: #a5b1ff;
+        --t-danger: #f79aa5;
+        background: linear-gradient(180deg, #121a55 0%, #251b58 100%);
+    }
+
+    [data-theme='dark'] .seksi-teal {
+        --t-surface: #12394a;
+        --t-raised: #1a4658;
+        --t-line: #245a6e;
+        --t-muted: #a9cbd3;
+        --t-brand: #a5b1ff;
+        --t-info: #a5b1ff;
+        --t-danger: #f79aa5;
+        background: linear-gradient(180deg, #251b58 0%, #0b2c38 100%);
+    }
+
+    /*
+     * Teks berjalan tenggat terdekat (beranda mahasiswa). Isi ditulis dua kali berurutan, jadi geser -50%
+     * kembali tepat ke awal tanpa loncatan. Berhenti saat disorot, difokus, atau tombol Jeda ditekan.
+     */
+    .teks-berjalan {
+        display: flex;
+        width: max-content;
+        animation: berjalan var(--durasi, 40s) linear infinite;
+    }
+
+    .teks-berjalan-bingkai:hover .teks-berjalan,
+    .teks-berjalan-bingkai:focus-within .teks-berjalan,
+    .teks-berjalan-bingkai[data-jeda] .teks-berjalan {
+        animation-play-state: paused;
+    }
+
+    @keyframes berjalan {
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    /*
+     * Ekspresi Aksa di beranda mahasiswa (Alpine.data('aksaSapa')): satu kelas per ekspresi pada <svg>.
+     * senang = mata melengkung, kedip = mata kanan tertutup, semangat = alis naik + lampu menyala,
+     * mikir = pupil melirik ke atas.
+     */
+    .aksa-ekspresi {
+        display: none;
+    }
+
+    .aksa-senang .aksa-mata-senang,
+    .aksa-kedip .aksa-mata-kedip {
+        display: inline;
+    }
+
+    .aksa-alis {
+        transition: transform 0.35s var(--ease-pegas);
+    }
+
+    .aksa-semangat .aksa-alis {
+        transform: translateY(-16px);
+    }
+
+    .aksa-semangat .aksa-lampu {
+        filter: drop-shadow(0 0 18px rgb(255 251 0 / 0.75));
+    }
+
+    .aksa-mikir {
+        --mata-x: 12px;
+        --mata-y: -14px;
+    }
+
+    .aksa-mikir .aksa-alis {
+        transform: translateY(-8px);
+    }
+
+    /*
      * Aksa penjaga di halaman akun: sayap naik menutup mata saat password diisi, sayap kiri turun
      * sedikit saat password ditampilkan (mengintip), dan seluruh badan bergoyang sekali saat ada galat.
      */
@@ -524,7 +636,8 @@
         .aksa-lambai .aksa-sayap,
         .aksa-lambai .aksa-lampu,
         .aksa-menyambut .aksa-sayap,
-        .aksa-menyambut .aksa-lampu {
+        .aksa-menyambut .aksa-lampu,
+        .teks-berjalan {
             animation: none;
         }
 

@@ -1,92 +1,113 @@
-# Portal Lomba Penalaran AKSARA PENS
+# Konteks Proyek AKSARA
 
-Dokumen pintu masuk. Baca file ini lebih dulu, lalu baca dokumen di `docs/` yang relevan dengan tugas yang dikerjakan.
+Dokumen pintu masuk untuk developer. Isinya menjelaskan mengapa portal ini ada, apa yang sudah diputuskan, dan sejauh mana pengerjaannya. Cara instalasi ada di [README utama](../README.md).
 
-## 1. Ringkasan proyek
+Diperbarui 13 Desember 2026, dicocokkan dengan kode.
 
-Portal web untuk Komunitas Penalaran AKSARA PENS (mitra tugas akhir praktikum pengembangan web dan aplikasi).
+## 1. Masalah dan solusi
 
-Masalah mitra: informasi lomba penalaran Kemendiktisaintek tersebar di WhatsApp dan Instagram, pendaftaran dan berkas dikelola manual, pembinaan tidak punya wadah dan riwayat.
-
-Solusi: satu portal berisi informasi lomba (publik), pendaftaran dan tim, pembinaan dosen, dan arsip prestasi.
-
-Enam bidang lomba: PKM, Pilmapres, Satria Data, Olivia, KMIPN, Gemastik.
-
-Bentuk hasil: produk demo dengan data dummy. Target pengerjaan 3 minggu. Aplikasi web responsif mobile-first, bukan aplikasi native.
-
-## 2. Stack
-
-| Lapisan | Pilihan |
+| Masalah mitra | Jawaban portal |
 |---|---|
-| Framework | Laravel (versi stabil terbaru yang didukung, PHP 8.3 atau lebih baru, versi dikunci di `composer.json`) |
-| Tampilan | Blade, Tailwind CSS, Alpine.js. Livewire hanya untuk bagian interaktif tertentu |
-| Autentikasi | Laravel Breeze (varian Blade) |
-| Hak akses | `spatie/laravel-permission` (hanya role) dan Policy |
-| Database | PostgreSQL (driver `pgsql`) |
-| Lingkungan lokal | Laravel Sail (Docker Compose) |
-| Test | Pest |
-| Gaya kode | Laravel Pint |
-| CI | GitHub Actions |
+| Info lomba tersebar di WhatsApp dan Instagram | Katalog, kalender, dan pengumuman yang bisa dibaca tanpa login |
+| Pendaftaran dan berkas dikelola manual | Tim, pendaftaran, unggah berkas, verifikasi, dan ekspor rekap CSV |
+| Pembinaan tidak punya riwayat | Jadwal bimbingan, draf berversi, dan umpan balik yang tidak bisa dihapus |
+| Data hilang saat pengurus berganti | Penyimpanan terpusat, hapus lunak, dan log aktivitas |
 
-## 3. Peran pengguna
+Mitra proyek adalah Komunitas Penalaran AKSARA PENS. Hasilnya berupa produk demo dengan data contoh, dikerjakan sebagai tugas kelompok.
 
-`super_admin` (tim pengembang), `admin` (pembina dan pengurus AKSARA), `dosen` (pembina lomba dan dosen kampus), `mahasiswa`. Pengunjung tanpa login disebut `guest` dan hanya boleh membaca halaman publik. Detail ada di `docs/RBAC.md`.
+## 2. Pengguna
 
-## 4. Daftar dokumen
-
-| File | Isi | Baca saat |
+| Peran | Siapa | Kebutuhan utama |
 |---|---|---|
-| `PRODUCT.md` | Epic, user story, kriteria penerimaan, daftar halaman | Memulai fitur baru |
-| `RBAC.md` | Matriks akses, aturan kepemilikan data, daftar Policy | Membuat route, Policy, atau test akses |
-| `DATABASE.md` | Skema tabel, relasi, constraint, seeder | Membuat migrasi, Model, atau query |
-| `ARCHITECTURE.md` | Layer, struktur folder, konvensi kode | Menulis kode apa pun |
-| `DESIGN.md` | Token warna, logo, komponen, aturan responsif | Menulis Blade atau CSS |
-| `QA_SECURITY.md` | Definisi selesai, checklist uji dan keamanan | Sebelum menyatakan fitur selesai |
-| `DEVOPS.md` | Docker, CI, branch, deploy, backup | Setup, deploy, atau CI |
+| Pengunjung | Siapa saja, tanpa login | Mencari info lomba dan tenggat |
+| `mahasiswa` | Peserta lomba | Membentuk tim, mendaftar, mengunggah berkas dan draf |
+| `dosen` | Pembimbing | Meninjau draf, membuat jadwal, memverifikasi tim binaannya |
+| `admin` | Pembina dan pengurus AKSARA | Mengelola konten, akun, tim, dan verifikasi |
+| `super_admin` | Tim pengembang | Semua hak admin, ditambah pengaturan sistem dan penghapusan akun |
 
-## 5. Aturan kerja
+Satu akun hanya punya satu peran. Peran ditetapkan admin saat menyetujui akun, tidak pernah diambil dari form pendaftaran.
 
-1. **Spec dulu, baru kode.** Jika dokumen belum menjawab suatu hal, tanyakan atau perbarui dokumen. Jangan menebak.
-2. **Satu fitur utuh per cabang** (migrasi sampai tampilan), pull request kecil, mudah dibaca penuh oleh pemilik backend.
-3. **Jika permintaan ambigu atau membingungkan, bertanya dulu.** Jangan menghasilkan kode berdasarkan asumsi.
-4. **Clean code.** Controller tipis, aturan bisnis di Service, validasi di Form Request, otorisasi di Policy, Blade tanpa query dan tanpa aturan bisnis. Detail di `ARCHITECTURE.md`.
-5. **Jangan pernah** menyusun query SQL dari string input, mengambil peran dari input form, atau menaruh rahasia di Git.
-6. **Setiap fitur wajib** lulus definisi selesai di `QA_SECURITY.md` sebelum di-merge.
-7. **Perubahan keputusan dicatat di dokumen terkait**, bukan hanya di chat. Tambahkan baris di bagian "Riwayat keputusan" bila perlu.
-8. Bahasa antarmuka, komentar domain, dan nama tabel: Bahasa Indonesia. Nama kelas dan method: Bahasa Inggris mengikuti konvensi Laravel, kecuali istilah domain (`Lomba`, `Tim`, `Pendaftaran`).
-9. Jawaban dan diskusi: langsung ke inti. Bila jawaban penolakan, sertakan alasannya.
+## 3. Istilah
 
-## 6. Perintah yang sering dipakai
-
-Semua dijalankan lewat Sail. Alias disarankan: `alias sail='./vendor/bin/sail'`.
-
-| Tujuan | Perintah |
+| Istilah | Arti |
 |---|---|
-| Nyalakan lingkungan | `sail up -d` |
-| Reset database dan isi data dummy | `sail artisan migrate:fresh --seed` |
-| Jalankan test | `sail artisan test` |
-| Cek gaya kode | `sail bin pint --test` |
-| Rapikan gaya kode | `sail bin pint` |
-| Build aset (dev) | `sail npm run dev` |
-| Daftar route | `sail artisan route:list` |
+| Bidang | Kelompok lomba, misalnya PKM. Punya warna dan maskot sendiri |
+| Lomba | Satu kompetisi dalam sebuah bidang pada tahun tertentu |
+| Tahapan | Satu kegiatan dalam jadwal lomba. Bisa ditandai sebagai tenggat |
+| Tim | Kelompok mahasiswa dalam satu bidang. Tim yang sama bisa mendaftar ke beberapa lomba di bidang itu |
+| Tim binaan | Tim yang pembimbingnya adalah dosen tersebut |
+| Pendaftaran | Keikutsertaan satu tim di satu lomba |
+| Berkas | Dokumen syarat pendaftaran (proposal, KTM, surat pernyataan) |
+| Draf | Versi karya yang ditinjau dosen. Terpisah dari berkas pendaftaran |
+| Aksa | Maskot utama, burung hantu pembawa lampu ide |
 
-## 7. Status dan keputusan terbuka
+## 4. Status pengerjaan
 
-| Hal | Status |
+| Bagian | Status |
 |---|---|
-| Stack, peran, matriks akses | Disepakati |
-| Palet warna dan logo | Diterima (lihat `DESIGN.md`) |
-| Warna bidang Satria Data | Belum ada, menunggu AKSARA |
-| Warna kuning AKSARA (`#FFFB00` di palet, sekitar `#F2CB10` di logo) | Menunggu keputusan |
-| Logo transparan (SVG atau PNG) dan versi untuk background gelap | Diminta ke AKSARA |
-| Font | Usulan di `DESIGN.md`, menunggu persetujuan tim desain |
-| Hosting (server PENS, VPS, atau PaaS container) | Belum diputuskan, lihat `DEVOPS.md` |
-| Akses dosen terhadap lomba dan pengumuman (saat ini hanya Read) | Menunggu konfirmasi |
-| Penamaan tabel Indonesia dengan `$table` eksplisit | Default yang dipakai, boleh diubah sebelum migrasi pertama |
-| Website sebelumnya (PrestasiIn, PHP native) | Hanya referensi UI, tidak dipakai sebagai basis kode |
+| Informasi lomba publik (beranda, katalog, kalender, pengumuman) | Selesai |
+| Akun, persetujuan, KTM, reset password, profil | Selesai |
+| Tim, undangan, pendaftaran, berkas, verifikasi, ekspor | Selesai |
+| Bimbingan, draf berversi, umpan balik | Selesai |
+| Pengaturan sistem, log aktivitas, hapus dan pulihkan akun | Selesai |
+| Arsip prestasi | Sebagian. Tabel dan tampilan di beranda ada, form input belum |
+| Dana kompetisi | Belum. Hanya informasi "Segera hadir" di beranda |
+| PWA (manifest dan service worker) | **Belum ada di kode** |
+| CI dan deploy | Belum ada. Hosting belum diputuskan |
 
-## 8. Riwayat keputusan
+Rincian dan keterbatasan tiap fitur ada di [FITUR.md](FITUR.md).
 
-| Tanggal | Keputusan |
+## 5. Keputusan penting
+
+| Keputusan | Alasan |
 |---|---|
-| 2026-11-28 | Stack Laravel, Blade, Tailwind, Alpine, PostgreSQL, Sail. Empat peran. Mahasiswa mendapat Create, Read, Update terbatas pada data milik sendiri |
+| Monolit Laravel dengan Blade, tanpa SPA | Satu codebase yang bisa dikuasai tim kecil |
+| Aturan bisnis di Service | Bisa dipakai ulang bila nanti dibuat API atau aplikasi native |
+| Nama tabel dan istilah domain berbahasa Indonesia | Sama dengan bahasa yang dipakai mitra |
+| Semua berkas unggahan di disk privat | KTM dan proposal adalah data pribadi |
+| PostgreSQL sebagai target, SQLite untuk lokal dan test | Instalasi lokal ringan. Migrasi mendukung keduanya |
+| Tema terang dan gelap | Awalnya mengikuti sistem, lalu bisa dipilih pengguna |
+| Mahasiswa dan dosen memakai menu atas, admin memakai sidebar | Menu admin lebih banyak |
+
+Riwayat keputusan desain ada di [DESIGN.md](DESIGN.md) bagian 13.
+
+### Yang masih terbuka
+
+| Hal | Menunggu |
+|---|---|
+| Warna bidang Satria Data (sementara biru `#536DFE`) | AKSARA |
+| Kuning resmi: `#FFFB00` di palet atau sekitar `#F2CB10` di logo | AKSARA dan tim desain |
+| Alamat tautan PKM (`AKSARA_TAUTAN_PKM` di `.env`) | AKSARA |
+| Hosting: server PENS, VPS, atau PaaS | Tim dan dosen pembina |
+
+## 6. Aturan kerja
+
+1. Baca dokumen terkait sebelum menulis kode. Kalau belum terjawab, tanyakan ke tim.
+2. Satu pull request untuk satu fitur atau perbaikan.
+3. Controller tipis, aturan bisnis di Service, validasi di Form Request, hak akses di Policy.
+4. Beri penanda `@fitur Nama fitur` pada kode fitur baru agar mudah dicari.
+5. Jangan menyusun SQL dari input, mengambil peran dari form, atau menaruh rahasia di Git.
+6. Bahasa antarmuka Indonesia. Gunakan istilah pada bagian 3 secara konsisten.
+7. Catat perubahan keputusan di dokumen, bukan hanya di chat.
+
+## 7. Daftar dokumen
+
+| File | Isi | Kesesuaian dengan kode |
+|---|---|---|
+| [FITUR.md](FITUR.md) | Cara kerja fitur dan letak kodenya | Sesuai |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Lapisan, alur, skema data, konvensi | Sesuai |
+| [RBAC.md](RBAC.md) | Rancangan hak akses | Sebagian besar sesuai. `PrestasiPolicy` belum dibuat |
+| [DATABASE.md](DATABASE.md) | Rincian kolom | Belum memuat tabel `pengaturan` dan kolom `users` yang ditambahkan 10 dan 11 Desember |
+| [PRODUCT.md](PRODUCT.md) | User story dan kriteria penerimaan | Rencana awal. Pengaturan sistem masih tertulis "Menyusul" padahal sudah ada, dan pengumuman kini tampil di beranda |
+| [DESIGN.md](DESIGN.md) | Warna, tipografi, komponen | Bagian awal adalah rancangan lama. Keputusan terbaru ada di bagian 13 |
+| [QA_SECURITY.md](QA_SECURITY.md) | Definisi selesai, checklist keamanan | Berlaku. Abaikan perintah `sail` dan syarat CI |
+| [DEVOPS.md](DEVOPS.md) | Rencana Docker, CI, deploy, backup | **Rencana, belum diterapkan.** Sail, CI, dan cabang `dev` belum ada. Ikuti README utama untuk instalasi |
+
+Kalau dokumen dan kode berbeda, periksa kodenya lalu perbaiki dokumennya.
+
+## 8. Riwayat
+
+| Tanggal | Perubahan |
+|---|---|
+| 2026-11-28 | Stack, empat peran, dan PostgreSQL disepakati |
+| 2026-12-13 | Dokumen dicocokkan dengan kode. Breeze dan Sail dihapus dari daftar stack karena tidak dipakai. FITUR.md ditambahkan |

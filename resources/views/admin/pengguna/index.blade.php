@@ -28,22 +28,39 @@
                 @php $bolehUbah = auth()->user()->can('update', $u); @endphp
                 <div class="flex flex-col gap-4 rounded-[16px] border border-line bg-surface p-4 lg:flex-row lg:items-center">
                     <div class="flex min-w-0 flex-1 items-center gap-3">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand/15 font-bold text-brand">{{ mb_strtoupper(mb_substr($u->nama, 0, 1)) }}</span>
+                        <x-avatar :user="$u" />
                         <div class="min-w-0">
                             <p class="truncate font-semibold">{{ $u->nama }}</p>
                             <p class="truncate text-xs text-muted">{{ $u->email }} · {{ $u->nim_nip ?? '-' }}</p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">
+                        @if ($u->trashed())
+                            <x-badge tone="danger" icon="trash">Terhapus: {{ $u->alasan_hapus?->label() ?? '-' }}</x-badge>
+                            <span class="text-muted">{{ $u->deleted_at->translatedFormat('d M Y') }}{{ $u->penghapus ? ' oleh '.$u->penghapus->nama : '' }}</span>
+                        @else
                         <x-status :value="$u->status_akun" />
                         @if ($u->peran())
                             <x-badge tone="info" icon="shield">{{ $u->peran()->label() }}</x-badge>
                         @else
                             <span class="text-muted">Minta: {{ ucfirst($u->peran_diminta) }}</span>
                         @endif
+                        @if ($u->ktm_path && auth()->user()->can('viewKtm', $u))
+                            <a href="{{ route('admin.pengguna.ktm', $u) }}" target="_blank" rel="noopener" class="inline-flex min-h-8 items-center gap-1 font-bold text-brand underline-offset-4 hover:underline">
+                                <x-icon name="document" class="size-4" /> Lihat KTM
+                            </a>
+                        @endif
+                        @endif
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        @if ($bolehUbah && $u->status_akun === \App\Enums\StatusAkun::Menunggu)
+                        @if ($u->trashed())
+                            @can('restore', $u)
+                                <form method="POST" action="{{ route('admin.pengguna.restore', $u) }}">
+                                    @csrf
+                                    <x-button variant="secondary" size="sm" icon="check">Pulihkan</x-button>
+                                </form>
+                            @endcan
+                        @elseif ($bolehUbah && $u->status_akun === \App\Enums\StatusAkun::Menunggu)
                             <form method="POST" action="{{ route('admin.pengguna.approve', $u) }}" class="flex items-center gap-2">
                                 @csrf
                                 <label for="peran-{{ $u->id }}" class="sr-only">Peran</label>

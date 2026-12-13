@@ -1,173 +1,241 @@
-# ARCHITECTURE.md: Arsitektur dan Konvensi Kode
+# Arsitektur AKSARA
+
+Menjelaskan susunan kode, alur data, dan cara menambah fitur. Dicocokkan dengan kode pada 13 Desember 2026.
 
 ## 1. Gambaran
 
-Aplikasi monolit Laravel. Blade merender HTML di server. Satu codebase, tanpa SPA dan tanpa API terpisah di tahap MVP.
+Satu aplikasi Laravel yang merender HTML di server lewat Blade. Tidak ada SPA dan tidak ada API terpisah. Alpine.js hanya menangani interaksi kecil di browser, seperti dropdown, modal, dan ganti tema.
 
+```mermaid
+flowchart LR
+    B[Browser] -->|HTTP| L[Laravel]
+    L --> DB[(PostgreSQL atau SQLite)]
+    L --> S[Disk privat: KTM, foto, berkas, draf]
+    L --> M[Email: reset password]
 ```
-Browser (HP dan desktop)
-   └─ HTTPS ─> Nginx ─> PHP-FPM (Laravel) ─> PostgreSQL
-                                 └─────────> Storage privat (berkas)
-```
 
-Seluruh komponen berjalan di Docker Compose (Laravel Sail untuk lokal).
-
-Persiapan untuk aplikasi native di masa depan: logika bisnis berada di Service, bukan di Controller atau Blade, sehingga dapat dipakai ulang oleh endpoint API (Laravel Sanctum) tanpa menulis ulang.
+Sesi, cache, dan antrean memakai driver `database`, jadi tidak perlu Redis.
 
 ## 2. Alur satu permintaan
 
-```
-Route ─> Middleware (auth, aktif, role) ─> Controller
-                                              ├─> Form Request (validasi)
-                                              ├─> Policy (otorisasi data)
-                                              └─> Service (aturan bisnis) ─> Model ─> PostgreSQL
-Controller ─> View (Blade) ─> Response
+Contoh: ketua tim mengunggah berkas pendaftaran.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant R as Route + Middleware
+    participant F as StoreBerkasRequest
+    participant P as PendaftaranPolicy
+    participant C as BerkasController
+    participant S as PendaftaranService
+    participant D as Database + Disk privat
+
+    B->>R: POST /mahasiswa/pendaftaran/{id}/berkas
+    R->>R: auth, aktif, role:mahasiswa, throttle:unggah
+    R->>F: lolos
+    F->>P: apakah ketua dan status masih bisa diubah?
+    P-->>F: boleh
+    F->>F: cek jenis, ekstensi, MIME, ukuran
+    F->>C: data valid
+    C->>S: uploadBerkas()
+    S->>D: simpan file dan baris berkas
+    C-->>B: redirect dengan pesan sukses
 ```
 
-## 3. Pembagian tanggung jawab
+## 3. Tanggung jawab lapisan
 
-| Lapisan | Tugas | Dilarang |
+| Lapisan | Tugas | Jangan dipakai untuk |
 |---|---|---|
-| Route | Memetakan URL ke Controller, memasang middleware | Logika apa pun |
-| Controller | Menerima request, memanggil Service, mengembalikan view atau redirect | Query, aturan bisnis, HTML |
-| Form Request | Validasi dan otorisasi awal input | Akses database selain pengecekan unik atau exists |
-| Policy | Keputusan akses ke satu data | Mengubah data |
-| Service | Aturan bisnis, transaksi, pencatatan audit | Mengembalikan HTML, membaca `request()` langsung |
-| Model | Relasi, scope, cast enum | Aturan bisnis lintas model |
-| Blade | Menampilkan data yang sudah disiapkan | Query, `@php` panjang, aturan bisnis |
+| Route (`routes/web.php`) | Memetakan URL, memasang middleware | Logika |
+| Form Request | Validasi input dan cek akses awal | Mengubah data |
+| Policy | Memutuskan akses pengguna ke satu data | Mengubah data |
+| Controller | Memanggil Service, mengembalikan view atau redirect | Query dan aturan bisnis |
+| Service | Aturan bisnis, transaksi, log aktivitas | HTML dan membaca `request()` |
+| Model | Relasi, scope, cast enum | Aturan lintas model |
+| Blade | Menampilkan data yang sudah siap | Query dan aturan bisnis |
+
+Pelanggaran aturan bisnis dilempar sebagai `ValidationException`, sehingga pesannya tampil di form seperti galat validasi biasa.
 
 ## 4. Struktur folder
 
 ```
 app/
-  Enums/                    status sebagai backed enum
+  Enums/             status dan peran, lengkap dengan label dan warna badge
   Http/
-    Controllers/
-      Publik/               landing, katalog, kalender, pengumuman
-      Mahasiswa/
-      Dosen/
-      Admin/
-    Middleware/             EnsureAccountActive
-    Requests/               satu Form Request per aksi tulis
-  Models/
-  Policies/
-  Services/                 satu Service per modul
-  Support/                  helper kecil (misalnya penyimpanan berkas)
-config/aksara.php           batas anggota, aturan berkas, daftar jenis berkas
-database/
-  migrations/ seeders/ factories/
+    Controllers/     Publik, Auth, Mahasiswa, Dosen, Admin
+    Middleware/      EnsureAccountActive, SecurityHeaders
+    Requests/        satu kelas per aksi tulis
+  Models/            satu model per tabel
+  Policies/          aturan kepemilikan data
+  Providers/         AppServiceProvider: pengaturan, Gate, rate limit
+  Services/          aturan bisnis per modul
+  Support/           BerkasStorage (unggahan), SchemaHelper (constraint migrasi)
+config/aksara.php    batas, jenis berkas, maskot, rate limit
+database/            migrations, factories, seeders
 resources/
-  css/app.css               token desain (@theme)
-  views/
-    layouts/ components/    layout dasar dan komponen Blade
-    publik/ mahasiswa/ dosen/ admin/ auth/
-routes/web.php
-tests/
-  Feature/                  uji akses per peran dan alur utama
-  Unit/                     Service dan aturan bisnis
-docs/                       dokumen konteks
+  css/app.css        token warna terang dan gelap, kelas khusus
+  js/app.js          komponen Alpine
+  views/             publik, auth, mahasiswa, dosen, admin, profil, components, partials
+routes/
+  web.php            semua route halaman
+  console.php        perintah dan jadwal pembersihan log
+tests/Feature/       test per alur dan per peran
 ```
 
-## 5. Konvensi penamaan
+### Service
 
-| Hal | Aturan | Contoh |
+| Service | Tanggung jawab |
+|---|---|
+| `AuthService` | Permintaan akun, login, profil, foto, password |
+| `PenggunaService` | Persetujuan, peran, hapus dan pulihkan akun |
+| `TimService` | Tim, undangan, pembimbing |
+| `PendaftaranService` | Pendaftaran, berkas, pengajuan, verifikasi, ekspor |
+| `PembinaanService` | Jadwal bimbingan, draf, umpan balik |
+| `LombaService`, `BidangLombaService` | Katalog, CRUD lomba, tahapan, bidang |
+| `KalenderService` | Kalender tahunan, agenda terdekat, timeline 12 bulan |
+| `PengumumanService`, `PrestasiService` | Pengumuman, data prestasi untuk beranda |
+| `DashboardService` | Mengumpulkan data dashboard tiap peran |
+| `PengaturanService` | Pengaturan sistem dan pembersihan log |
+| `AuditService` | Mencatat dan menampilkan log aktivitas |
+
+## 5. Hak akses
+
+Pemeriksaan berlapis. Permintaan harus lolos semuanya:
+
+1. **Middleware `auth` dan `aktif`**: pengguna sudah login dan akunnya aktif. Akun yang dinonaktifkan langsung dikeluarkan.
+2. **Middleware `role`**: membatasi area `/mahasiswa`, `/dosen`, dan `/admin`. Pengaturan dan hapus akun memakai `role:super_admin`.
+3. **Policy**: memastikan data itu memang boleh diakses, misalnya tim milik sendiri.
+
+Super Admin melewati Policy lewat `Gate::before` di `AppServiceProvider`, kecuali untuk mengubah dan menghapus umpan balik. Super Admin tetap terikat middleware, jadi tidak bisa membuka `/mahasiswa` atau `/dosen`.
+
+Tidak ada permission granular. Paket Spatie hanya dipakai untuk peran. Matriks lengkap ada di [RBAC.md](RBAC.md).
+
+## 6. Skema data
+
+```mermaid
+erDiagram
+    users ||--o{ anggota_tim : "menjadi"
+    users ||--o{ tim : "ketua / pembimbing"
+    bidang_lomba ||--o{ lomba : memuat
+    bidang_lomba ||--o{ tim : memuat
+    lomba ||--o{ tahapan_lomba : jadwal
+    lomba ||--o{ pendaftaran : diikuti
+    lomba |o--o{ pengumuman : terkait
+    lomba ||--o{ prestasi : menghasilkan
+    tim ||--o{ anggota_tim : beranggota
+    tim ||--o{ pendaftaran : mengajukan
+    tim ||--o{ bimbingan : dijadwalkan
+    tim ||--o{ draf : mengunggah
+    tim |o--o{ prestasi : meraih
+    pendaftaran ||--o{ berkas : melampirkan
+    bimbingan |o--o{ draf : dibahas
+    draf ||--o{ umpan_balik : ditinjau
+```
+
+Tabel pendukung: `audit_logs`, `pengaturan`, tabel peran Spatie, serta `sessions`, `cache`, dan `jobs` bawaan Laravel.
+
+| Status | Nilai | Enum |
 |---|---|---|
-| Model | Singular, istilah domain Indonesia | `Lomba`, `Tim`, `Pendaftaran`, `BidangLomba` |
-| Tabel | Indonesia, `$table` eksplisit | `lomba`, `anggota_tim` |
-| Controller | `{Entitas}Controller` dalam namespace peran | `Admin\LombaController` |
-| Service | `{Entitas}Service` | `PendaftaranService` |
-| Form Request | `{Aksi}{Entitas}Request` | `StoreLombaRequest` |
-| Policy | `{Model}Policy` | `TimPolicy` |
-| Route name | `peran.modul.aksi` | `admin.lomba.index` |
-| View | `peran.modul.aksi` | `admin.lomba.index` |
-| Enum | `{Entitas}Status` | `PendaftaranStatus` |
-| Method Service | Kata kerja Inggris, objek domain | `submit(Pendaftaran $p)`, `verify(...)` |
+| Akun | `menunggu`, `aktif`, `nonaktif` | `StatusAkun` |
+| Lomba | `draf`, `dibuka`, `ditutup`, `selesai` | `LombaStatus` |
+| Undangan | `menunggu`, `diterima`, `ditolak` | `StatusUndangan` |
+| Tim | `aktif`, `bubar` | `TimStatus` |
+| Pendaftaran | `draf`, `diajukan`, `terverifikasi`, `ditolak` | `PendaftaranStatus` |
+| Bimbingan | `dijadwalkan`, `selesai`, `dibatalkan` | `BimbinganStatus` |
+| Review draf | `menunggu`, `perlu_revisi`, `disetujui` | `StatusReview` |
 
-## 6. Aturan penulisan kode
+Hal yang perlu diperhatikan:
 
-1. Controller maksimal beberapa baris per method: validasi lewat Form Request, otorisasi lewat `$this->authorize()`, panggil Service, kembalikan respons.
-2. Resource controller untuk CRUD. Aksi di luar CRUD dibuat controller tersendiri atau method bernama jelas.
-3. Type hint dan return type pada semua method. `declare(strict_types=1)` di file baru.
-4. Tidak ada angka dan string ajaib. Batas, daftar, dan label di `config/aksara.php` atau Enum.
-5. Pesan kesalahan validasi dan pesan UI dalam Bahasa Indonesia (`lang/id`).
-6. Query berulang menjadi scope. Tidak ada query di Blade.
-7. Gaya kode otomatis dengan Pint. CI menolak kode yang tidak sesuai.
-8. Tidak ada kode mati, komentar berisi kode, atau `dd()`/`dump()` yang tertinggal.
+- Data penting memakai hapus lunak. Keunikan nama tim dan pendaftaran hanya dihitung untuk baris yang belum dihapus, lewat `SchemaHelper::uniqueActive()`. Email pengguna berbeda: alamat milik akun terhapus tetap terpakai, jadi pulihkan akunnya, jangan membuat akun baru.
+- `SchemaHelper::check()` dan `checkIn()` hanya berlaku di PostgreSQL. SQLite melewatinya, jadi data yang lolos di lokal bisa ditolak di PostgreSQL. Uji migrasi baru di PostgreSQL sebelum rilis.
+- Di `User`, status akun dan peran tidak bisa diisi massal. Keduanya hanya diubah lewat Service.
 
-## 7. Contoh pola (acuan, bukan salinan)
+Rincian kolom ada di [DATABASE.md](DATABASE.md) dan `database/migrations/`.
 
-Route dikelompokkan per peran:
+## 7. Berkas unggahan
 
-```php
-Route::middleware(['auth', 'aktif', 'role:admin|super_admin'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::resource('lomba', Admin\LombaController::class);
-    });
-```
+Semua unggahan disimpan lewat `BerkasStorage` ke disk `private` (`storage/app/private`) dengan nama acak. Nama asli berkas dan draf disimpan di database.
 
-Controller tipis:
+| Folder | Isi | Yang boleh membuka |
+|---|---|---|
+| `ktm/` | KTM saat minta akun | Admin yang boleh menyetujui akun itu |
+| `foto/` | Foto profil | Pengguna yang sudah login |
+| `berkas/{id pendaftaran}/` | Syarat pendaftaran | Anggota tim, pembimbing, admin |
+| `draf/{id tim}/` | Draf karya | Anggota tim, pembimbing, admin |
 
-```php
-public function store(StoreLombaRequest $request, LombaService $service): RedirectResponse
-{
-    $this->authorize('create', Lomba::class);
+File tidak pernah dibuka lewat URL langsung, selalu lewat controller yang memeriksa akses. Jangan memindahkannya ke `public/`.
 
-    $lomba = $service->create($request->validated(), $request->user());
+## 8. Pengaturan menimpa config
 
-    return redirect()->route('admin.lomba.show', $lomba)
-        ->with('success', 'Lomba berhasil dibuat.');
-}
-```
+Super Admin bisa mengubah sebagian nilai config tanpa deploy:
 
-Service memegang aturan bisnis dan transaksi:
+1. `config/aksara.php` menyimpan nilai bawaan.
+2. Perubahan Super Admin disimpan di tabel `pengaturan` dan di-cache.
+3. Saat aplikasi menyala, `PengaturanService::terapkan()` menimpa config dengan nilai tersimpan.
+4. Kode lain cukup membaca `config('aksara...')`.
 
-```php
-public function submit(Pendaftaran $pendaftaran): Pendaftaran
-{
-    return DB::transaction(function () use ($pendaftaran) {
-        abort_unless($pendaftaran->berkasWajibLengkap(), 422, 'Berkas wajib belum lengkap.');
+Untuk menambah pengaturan, tambahkan satu entri di `PengaturanService::DEFINISI`. Form dan validasinya mengikuti daftar itu. Kalau tabel `pengaturan` diubah langsung di database, jalankan `php artisan cache:clear`.
 
-        $pendaftaran->update([
-            'status' => PendaftaranStatus::Diajukan,
-            'diajukan_pada' => now(),
-        ]);
+## 9. Tampilan
 
-        $this->audit->record('pendaftaran.diajukan', $pendaftaran);
-
-        return $pendaftaran;
-    });
-}
-```
-
-## 8. Penyimpanan berkas
-
-1. Disk khusus `private` (tidak dapat diakses lewat URL publik).
-2. Nama file acak (UUID) di folder per jenis. Nama asli disimpan di database.
-3. Unduh lewat route yang memanggil Policy (`BerkasPolicy::download`), lalu `Storage::download`.
-4. Aturan tipe dan ukuran di `config/aksara.php` dan `QA_SECURITY.md`.
-
-## 9. Penanganan kesalahan dan pesan
-
-1. Halaman 403, 404, 419, 429, 500 dibuat dengan layout merek dan bahasa Indonesia.
-2. Pesan sukses dan gagal lewat flash session, ditampilkan oleh satu komponen `x-alert`.
-3. `APP_DEBUG=false` di luar lingkungan lokal. Kesalahan tak terduga dicatat ke log, bukan ditampilkan.
-
-## 10. Audit log
-
-`AuditService::record($aksi, $subjek, $detail)` dipanggil dari Service, bukan dari Controller. Daftar aksi yang wajib dicatat ada di `DATABASE.md` bagian audit_logs.
-
-## 11. Pengembangan lanjutan (di luar MVP)
-
-| Hal | Cara menyiapkan |
+| Layout | Dipakai untuk |
 |---|---|
-| Notifikasi WhatsApp atau email | Dispatch Event dari Service (`PendaftaranDiverifikasi`), tanpa Listener di MVP |
-| SSO kampus | Auth tetap lewat guard Laravel standar, sehingga provider baru dapat ditambahkan |
-| Aplikasi native | Tambah route API dengan Sanctum yang memanggil Service yang sama |
+| `layouts/publik` | Beranda, katalog, kalender |
+| `layouts/auth` | Login, minta akun, reset password |
+| `layouts/app` | Area setelah login. Mahasiswa dan dosen memakai menu atas (`nav-portal`), admin memakai sidebar |
 
-## 12. Riwayat keputusan
+- Komponen bersama ada di `views/components`. Periksa isinya sebelum membuat yang baru.
+- Tema ditentukan atribut `data-theme` pada `<html>`. Pakai token seperti `bg-surface`, `text-text`, dan `text-muted`, bukan warna langsung, supaya kedua tema tetap terbaca.
+- Warna bidang berasal dari database dan diteruskan lewat variabel CSS `--lomba`.
+- `text-base` di proyek ini berarti **warna**, bukan ukuran 16 px, karena ada token warna bernama `base`. Untuk ukuran, tulis `text-[16px]`.
 
-| Tanggal | Keputusan |
+## 10. Keamanan
+
+| Risiko | Penanganan |
 |---|---|
-| 2026-11-28 | Monolit Blade, tanpa SPA. Controller tipis, Service untuk aturan bisnis, Policy untuk kepemilikan data |
+| Akses data pengguna lain | Policy dan middleware peran |
+| Pengguna menaikkan perannya sendiri | Form tidak menerima peran, status dan peran tidak bisa diisi massal |
+| Tebak password dan spam | Rate limit pada login, minta akun, reset, dan unggah |
+| Berkas berbahaya | Cek ekstensi dan MIME di server, nama acak, disk privat |
+| XSS dan CSRF | Output `{{ }}` dan token `@csrf` |
+| Tidak ada jejak perubahan | `AuditService::record()` dipanggil dari Service |
+
+Jangan memasukkan password atau token ke detail log aktivitas.
+
+## 11. Menambah fitur
+
+1. Migrasi, model, factory, dan seeder bila ada data baru. Status dibuat sebagai Enum.
+2. Policy untuk aturan akses.
+3. Form Request untuk validasi.
+4. Service untuk aturan bisnis. Pakai `DB::transaction` bila menyentuh beberapa tabel, dan catat aksi penting ke `AuditService`.
+5. Controller tipis dan route di grup peran yang sesuai.
+6. View dengan komponen yang sudah ada.
+7. Test untuk alur berhasil, validasi gagal, peran lain, dan data milik pengguna lain.
+8. Tambahkan penanda `@fitur` dan perbarui [FITUR.md](FITUR.md).
+
+### Penamaan
+
+| Hal | Pola | Contoh |
+|---|---|---|
+| Model, tabel | Istilah Indonesia, tunggal, `$table` eksplisit | `Pendaftaran`, `anggota_tim` |
+| Controller | Per peran | `Admin\LombaController` |
+| Form Request | Aksi + entitas | `StoreTimRequest` |
+| Route dan view | `peran.modul.aksi` | `mahasiswa.tim.show` |
+
+File PHP di `app/` memakai `declare(strict_types=1)`, dan semua method memiliki tipe parameter serta tipe kembalian.
+
+## 12. Pengujian
+
+`tests/Feature` berisi 166 test yang berjalan di SQLite memori. Peran dibuat otomatis sebelum setiap test. Gunakan helper `buatPengguna(Peran::Mahasiswa)` dari `tests/Pest.php` untuk membuat pengguna aktif.
+
+## 13. Produksi
+
+Deploy belum disiapkan. Yang harus ada nanti:
+
+- PostgreSQL, penyimpanan persisten untuk `storage/app/private`, dan HTTPS.
+- `APP_ENV=production` dan `APP_DEBUG=false`.
+- Scheduler (`php artisan schedule:run` tiap menit) untuk membersihkan log.
+- SMTP untuk email reset password.
+- Super Admin pertama dibuat manual, karena seeder tidak membuat akun apa pun di lingkungan produksi.
+
+Rancangan Docker dan CI ada di [DEVOPS.md](DEVOPS.md).
