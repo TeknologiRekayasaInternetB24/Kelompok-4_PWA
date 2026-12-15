@@ -9,9 +9,10 @@
     $menu = match ($peran) {
         \App\Enums\Peran::Admin, \App\Enums\Peran::SuperAdmin => array_values(array_filter([
             ['admin.dashboard', 'Dashboard', 'home', 'admin.dashboard'],
-            ['admin.bidang.index', 'Bidang Lomba', 'tag', 'admin.bidang.*'],
-            ['admin.lomba.index', 'Lomba', 'trophy', 'admin.lomba.*'],
+            ['admin.bidang.index', 'Bidang Lomba', 'tag', ['admin.bidang.*', 'admin.lomba.*']],
+            ['admin.agenda.index', 'Agenda', 'calendar', 'admin.agenda.*'],
             ['admin.pengumuman.index', 'Pengumuman', 'megaphone', 'admin.pengumuman.*'],
+            ['admin.prestasi.index', 'Prestasi', 'flag', 'admin.prestasi.*'],
             ['admin.pendaftaran.index', 'Pendaftaran', 'clipboard', 'admin.pendaftaran.*'],
             ['admin.tim.index', 'Tim & Pembimbing', 'users', 'admin.tim.*'],
             ['admin.pengguna.index', 'Pengguna', 'user', 'admin.pengguna.*'],

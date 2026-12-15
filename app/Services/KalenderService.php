@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Agenda;
 use App\Models\TahapanLomba;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -14,7 +15,7 @@ class KalenderService
      * Data halaman jadwal: dua belas bulan setahun (kalender mini), agenda bulan yang dipilih,
      * dan agenda terdekat dari hari ini sebagai prioritas di bagian atas.
      *
-     * @return array{bulan: CarbonImmutable, tahun: int, tahunSebelumnya: string, tahunBerikutnya: string, ringkasan: array<int, array{bulan: CarbonImmutable, jumlah: int, minggu: array<int, array<int, array{tanggal: CarbonImmutable, hariIni: bool, acara: Collection<int, TahapanLomba>}|null>>}>, daftar: Collection<int, TahapanLomba>, terdekat: Collection<int, TahapanLomba>}
+     * @return array{bulan: CarbonImmutable, tahun: int, tahunSebelumnya: string, tahunBerikutnya: string, ringkasan: array<int, array{bulan: CarbonImmutable, jumlah: int, minggu: array<int, array<int, array{tanggal: CarbonImmutable, hariIni: bool, acara: Collection<int, TahapanLomba>, kegiatan: Collection<int, array<string, mixed>>}|null>>}>, daftar: Collection<int, TahapanLomba>, kegiatan: Collection<int, array<string, mixed>>, terdekat: Collection<int, TahapanLomba>}
      */
     public function tahun(?string $bulan, int $jumlahTerdekat = 4): array
     {
@@ -29,13 +30,14 @@ class KalenderService
             ->orderBy('mulai')
             ->get();
 
+        $kegiatan = $this->kegiatan();
         $ringkasan = [];
         for ($i = 0; $i < 12; $i++) {
             $awalBulan = $awalTahun->addMonths($i);
             $ringkasan[] = [
                 'bulan' => $awalBulan,
-                'jumlah' => $this->dalamBulan($tahapan, $awalBulan)->count(),
-                'minggu' => $this->gridMini($awalBulan, $tahapan),
+                'jumlah' => $this->dalamBulan($tahapan, $awalBulan)->count() + $this->kegiatanBulan($kegiatan, $awalBulan)->count(),
+                'minggu' => $this->gridMini($awalBulan, $tahapan, $kegiatan),
             ];
         }
 
@@ -46,18 +48,20 @@ class KalenderService
             'tahunBerikutnya' => $bulanDipilih->addYear()->format('Y-m'),
             'ringkasan' => $ringkasan,
             'daftar' => $this->dalamBulan($tahapan, $bulanDipilih),
+            'kegiatan' => $this->kegiatanBulan($kegiatan, $bulanDipilih),
             'terdekat' => $this->terdekat($jumlahTerdekat),
         ];
     }
 
     /**
-     * @fitur Timeline 12 bulan di beranda mahasiswa: mulai bulan ini, tiap bulan berisi tahapan lomba publik.
+     * @fitur Timeline 12 bulan di beranda mahasiswa: tiap bulan berisi tahapan lomba publik dan agenda.
+     * Tanpa `$mulai`, deretnya mulai bulan ini.
      *
-     * @return array<int, array{bulan: CarbonImmutable, acara: Collection<int, TahapanLomba>}>
+     * @return array<int, array{bulan: CarbonImmutable, acara: Collection<int, TahapanLomba>, kegiatan: Collection<int, array<string, mixed>>}>
      */
-    public function duaBelasBulan(): array
+    public function duaBelasBulan(?CarbonImmutable $mulai = null): array
     {
-        $awal = CarbonImmutable::today()->startOfMonth();
+        $awal = ($mulai ?? CarbonImmutable::today())->startOfMonth();
         $akhir = $awal->addMonths(11)->endOfMonth();
 
         $tahapan = TahapanLomba::query()
@@ -67,12 +71,50 @@ class KalenderService
             ->orderBy('mulai')
             ->get();
 
+        $kegiatan = $this->kegiatan();
+
         return collect(range(0, 11))
             ->map(fn (int $i): array => [
                 'bulan' => $awal->addMonths($i),
                 'acara' => $this->dalamBulan($tahapan, $awal->addMonths($i)),
+                'kegiatan' => $this->kegiatanBulan($kegiatan, $awal->addMonths($i)),
             ])
             ->all();
+    }
+
+    /**
+     * @fitur Agenda AKSARA yang dikelola di /admin/agenda. `bulan` null berarti jadwalnya menyusul.
+     * Dalam satu bulan, agenda bertanggal pasti tampil lebih dulu.
+     *
+     * @return Collection<int, array{id: int, nama: string, bidang: array<int, string>, tanggal: CarbonImmutable|null, selesai: CarbonImmutable|null, bulan: CarbonImmutable|null, waktu: string|null, warna: string}>
+     */
+    public function kegiatan(): Collection
+    {
+        return Agenda::with('bidang')->orderBy('id')->get()
+            ->map(fn (Agenda $a): array => [
+                'id' => $a->id,
+                'nama' => $a->nama,
+                'bidang' => $a->bidang->pluck('slug')->all(),
+                'tanggal' => $a->mulai,
+                'selesai' => $a->selesai ?? $a->mulai,
+                'bulan' => $a->awalBulan(),
+                'waktu' => $a->labelWaktu(),
+                'warna' => $a->bidang->first()?->warna ?? '#FFFF00',
+            ])
+            ->toBase()
+            ->sortBy(fn (array $k): string => $k['tanggal']?->toDateString() ?? '9999')
+            ->values();
+    }
+
+    /**
+     * @param  Collection<int, array<string, mixed>>  $kegiatan
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function kegiatanBulan(Collection $kegiatan, CarbonImmutable $bulan): Collection
+    {
+        return $kegiatan->filter(fn (array $k): bool => $k['bulan'] !== null
+            && $k['bulan']->lte($bulan->endOfMonth())
+            && ($k['selesai'] ?? $k['bulan'])->gte($bulan->startOfMonth()))->values();
     }
 
     /**
@@ -97,9 +139,10 @@ class KalenderService
      * Grid mini Senin-Minggu. Sel di luar bulan bernilai null supaya kalender mini tetap rapi.
      *
      * @param  Collection<int, TahapanLomba>  $tahapan
-     * @return array<int, array<int, array{tanggal: CarbonImmutable, hariIni: bool, acara: Collection<int, TahapanLomba>}|null>>
+     * @param  Collection<int, array<string, mixed>>  $kegiatan
+     * @return array<int, array<int, array{tanggal: CarbonImmutable, hariIni: bool, acara: Collection<int, TahapanLomba>, kegiatan: Collection<int, array<string, mixed>>}|null>>
      */
-    private function gridMini(CarbonImmutable $awalBulan, Collection $tahapan): array
+    private function gridMini(CarbonImmutable $awalBulan, Collection $tahapan, Collection $kegiatan): array
     {
         $hari = $awalBulan->startOfWeek(CarbonImmutable::MONDAY);
         $akhir = $awalBulan->endOfMonth()->endOfWeek(CarbonImmutable::SUNDAY);
@@ -112,6 +155,7 @@ class KalenderService
                     'tanggal' => $hari,
                     'hariIni' => $hari->isToday(),
                     'acara' => $tahapan->filter(fn (TahapanLomba $t): bool => $this->terjadiPada($t, $hari))->values(),
+                    'kegiatan' => $kegiatan->filter(fn (array $k): bool => $k['tanggal'] !== null && $hari->betweenIncluded($k['tanggal'], $k['selesai']))->values(),
                 ] : null;
                 $hari = $hari->addDay();
             }

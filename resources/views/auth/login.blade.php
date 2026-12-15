@@ -25,6 +25,6 @@
     </form>
 
     <p class="mt-6 text-center text-sm text-muted">
-        Belum punya akun? <a href="{{ route('register') }}" class="font-semibold text-brand hover:underline">Minta akun</a>
+        Belum memiliki akun? <a href="{{ route('register') }}" class="font-semibold text-brand hover:underline">Buat akun</a>
     </p>
 </x-layouts.auth>

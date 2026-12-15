@@ -47,10 +47,99 @@ return [
         'admin' => 15,
     ],
 
+    /*
+    | @fitur Kategori, skema, atau divisi resmi tiap bidang (edisi 2026), pilihan saat admin mencatat prestasi.
+    | Sumber: Panduan PKM 2026 (Simbelmawa), Pilmapres Nasional 2026 (Simbelmawa), Satria Data 2026,
+    | Panduan Umum OLIVIA XI 2026 (UNESA), KMIPN VIII 2026 (PNUP), dan Panduan GEMASTIK XIX 2026.
+    | Kunci berupa teks menjadi judul kelompok pada pilihan.
+    */
+    'kategori_lomba' => [
+        'pkm' => [
+            'Skema pendanaan' => [
+                'PKM Riset Eksakta (PKM-RE)',
+                'PKM Riset Sosial Humaniora (PKM-RSH)',
+                'PKM Kewirausahaan (PKM-K)',
+                'PKM Pengabdian kepada Masyarakat (PKM-PM)',
+                'PKM Penerapan Iptek (PKM-PI)',
+                'PKM Karsa Cipta (PKM-KC)',
+                'PKM Karya Inovatif (PKM-KI)',
+                'PKM Video Gagasan Konstruktif (PKM-VGK)',
+            ],
+            'Skema insentif' => [
+                'PKM Gagasan Futuristik Tertulis (PKM-GFT)',
+                'PKM Artikel Ilmiah (PKM-AI)',
+            ],
+        ],
+        'pilmapres' => [
+            'Program' => ['Program Sarjana', 'Program Diploma', 'Mahasiswa Disabilitas Berprestasi'],
+        ],
+        'satria-data' => [
+            'Kategori' => [
+                'National Statistics Competition (NSC)',
+                'Statistics Essay Competition (SEC)',
+                'Statistics Infographic Competition (SIC)',
+                'Big Data Challenge (BDC)',
+            ],
+        ],
+        'olivia' => [
+            'Applied Science' => ['Applied Health Science Innovation', 'Practical Technology Innovation', 'Fashion Technology: Circular Fashion'],
+            'Engineering & Built Environment' => ['3D Mechanical CAD Design', 'Landscape Gardening Design', 'Programmable Logic Controller', 'Innovative Building Design', 'Vissim Capacity Solution', 'Draping Competition'],
+            'Business, Communication & Learning Innovation' => ['Business Plan', 'English Debate', 'Interactive Presentation for Disability'],
+            'Digital & Media Technology' => ['Web Technology Competition', 'Cybersecurity', 'Graphic Design', 'Digital & Creative Technology', 'Mural Design', 'Review Car Competition', 'Video Documentary'],
+            'Service & Administration' => ['Policy Brief Competition', 'Cooking: Fusion ASEAN', 'Patisserie: Cake Decoration'],
+            'Sport & Inclusion' => ['Sport Activities: Petanque', 'Sport Performance Analysis'],
+            'Scientific Paper' => ['Scientific Paper: Social Humaniora', 'Scientific Paper: Science & Technology'],
+            'OLIVIA X 2025' => ['Smart Systems (IoT)'],
+        ],
+        'kmipn' => [
+            'Kategori' => [
+                'Hackathon',
+                'Keamanan Siber',
+                'E-Government',
+                'Perencanaan Bisnis Bidang TIK',
+                'Animasi',
+                'Internet of Things (IoT)',
+                'Cipta Inovasi Bidang TIK',
+                'Pengembangan Aplikasi Permainan',
+            ],
+        ],
+        'gemastik' => [
+            'Divisi' => [
+                'Pemrograman',
+                'Keamanan Siber',
+                'Penambangan Data',
+                'Desain Pengalaman Pengguna',
+                'Animasi',
+                'Kota Cerdas',
+                'Karya Tulis Ilmiah TIK',
+                'Pengembangan Perangkat Lunak',
+                'Piranti Cerdas, Sistem Benam, dan Internet of Things (IoT)',
+                'Pengembangan Aplikasi Permainan',
+                'Pengembangan Bisnis TIK',
+            ],
+        ],
+    ],
+
+    /*
+    | @fitur Dosen pembina per bidang lomba (slug), tampil di panel bidang beranda. Hanya nama, bukan akun portal.
+    */
+    'dosen_pembina' => [
+        'kmipn' => ['David', 'Irianti', 'Dea', 'Widita', 'Yesta', 'Weny'],
+        'gemastik' => ['David', 'Irianti', 'Dea', 'Widita', 'Yesta', 'Weny'],
+    ],
+
     'beranda' => [
-        'jumlah_tenggat' => 5,
         'jumlah_pengumuman' => 12,
-        'jumlah_prestasi' => 6,
+        'jumlah_prestasi' => 15,
+    ],
+
+    /*
+    | Aksa 3D di hero beranda. `scene` adalah URL .splinecode dari Spline; kosong berarti hanya Aksa 2D.
+    | Model sumbernya asset/aksa-3d.glb. Di bawah `lebar_minimal` (px) scene tidak dimuat.
+    */
+    'hero' => [
+        'scene' => env('AKSARA_HERO_SCENE'),
+        'lebar_minimal' => 768,
     ],
 
     /*
@@ -63,22 +152,22 @@ return [
     */
     'maskot' => [
         'aksa' => ['nama' => 'Aksa', 'gambar' => 'aksa.png', 'peran' => 'Burung hantu pembawa lampu ide'],
-        'pkm' => ['nama' => 'Pika', 'gambar' => 'pika.png', 'peran' => 'Tunas yang terus tumbuh', 'logo' => 'pkm.png', 'jalur' => 'tautan', 'tautan' => env('AKSARA_TAUTAN_PKM'), 'sapaan' => 'Punya ide riset atau usaha? Tumbuhkan di sini.'],
-        'pilmapres' => ['nama' => 'Pilo', 'gambar' => 'pilo.png', 'peran' => 'Kucing bertoga bermedali', 'logo' => 'pilmapres.png', 'jalur' => 'liga', 'sapaan' => 'Saatnya prestasimu dilihat Indonesia.'],
-        'satria-data' => ['nama' => 'Sata', 'gambar' => 'sata.png', 'peran' => 'Aksolotl pecinta grafik', 'logo' => 'satria-data.png', 'jalur' => 'pembinaan', 'sapaan' => 'Data bercerita, kamu yang menafsirkannya.'],
-        'olivia' => ['nama' => 'Oliv', 'gambar' => 'oliv.png', 'peran' => 'Kelinci bermahkota laurel', 'logo' => 'olivia.png', 'jalur' => 'pembinaan', 'sapaan' => 'Keterampilan vokasi, panggung olimpiade.'],
-        'kmipn' => ['nama' => 'Emi', 'gambar' => 'emi.png', 'peran' => 'Rubah cerdik bertanda kode', 'logo' => 'kmipn.png', 'latar_logo' => '#FEF7E7', 'jalur' => 'pembinaan', 'catatan_jalur' => 'Informasi lomba dari dosen mitra KMIPN disampaikan melalui website AKSARA.', 'sapaan' => 'Kode, IoT, dan bisnis TIK antarpoliteknik.'],
-        'gemastik' => ['nama' => 'Gema', 'gambar' => 'gema.png', 'peran' => 'Robot kecil berantena', 'logo' => 'gemastik.png', 'latar_logo' => '#F8F8F8', 'jalur' => 'pembinaan', 'sapaan' => 'Panggung nasional anak TIK, dari CTF sampai UX.'],
+        'pkm' => ['nama' => 'Pika', 'gambar' => 'pika.png', 'peran' => 'Tunas yang terus tumbuh', 'logo' => 'pkm.png', 'jalur' => 'tautan', 'tautan' => env('AKSARA_TAUTAN_PKM'), 'sapaan' => 'Cocok untuk Anda yang memiliki ide riset atau usaha.'],
+        'pilmapres' => ['nama' => 'Pilo', 'gambar' => 'pilo.png', 'peran' => 'Kucing bertoga bermedali', 'logo' => 'pilmapres.png', 'jalur' => 'liga', 'sapaan' => 'Cocok untuk Anda yang memiliki prestasi dan gagasan kreatif.'],
+        'satria-data' => ['nama' => 'Sata', 'gambar' => 'sata.png', 'peran' => 'Aksolotl pencinta grafik', 'logo' => 'satria-data.png', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang senang mengolah data.'],
+        'olivia' => ['nama' => 'Oliv', 'gambar' => 'oliv.png', 'peran' => 'Kelinci bermahkota laurel', 'logo' => 'olivia.png', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang ingin menguji keterampilan vokasi.'],
+        'kmipn' => ['nama' => 'Emi', 'gambar' => 'emi.png', 'peran' => 'Rubah cerdik bertanda kode', 'logo' => 'kmipn.png', 'latar_logo' => '#FEF7E7', 'jalur' => 'pembinaan', 'catatan_jalur' => 'Informasi KMIPN dari dosen mitra diumumkan di portal AKSARA.', 'sapaan' => 'Cocok untuk Anda yang menekuni perangkat lunak, IoT, atau bisnis TIK.'],
+        'gemastik' => ['nama' => 'Gema', 'gambar' => 'gema.png', 'peran' => 'Robot kecil berantena', 'logo' => 'gemastik.png', 'latar_logo' => '#F8F8F8', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang menekuni pemrograman atau keamanan siber.'],
     ],
 
     /*
     | Jenis jalur keikutsertaan per bidang lomba, ditampilkan di beranda.
     */
     'jalur_bidang' => [
-        'tautan' => ['label' => 'Tautan langsung', 'ikon' => 'link', 'keterangan' => 'Pendaftaran dilakukan di website resmi penyelenggara.'],
-        'pembinaan' => ['label' => 'Pembinaan internal', 'ikon' => 'academic', 'keterangan' => 'Pembinaan dosen dan pengumpulan berkas internal lewat portal AKSARA.'],
-        'liga' => ['label' => 'Liga Mawapres', 'ikon' => 'trophy', 'keterangan' => 'Seleksi berbasis pengumpulan berkas untuk mahasiswa angkatan 2024 sampai 2026, untuk menjaring mahasiswa berprestasi.'],
-        'pendaftaran' => ['label' => 'Pendaftaran tim', 'ikon' => 'users', 'keterangan' => 'Bentuk tim dan daftar langsung lewat portal AKSARA.'],
+        'tautan' => ['label' => 'Daftar di situs penyelenggara', 'ikon' => 'link', 'keterangan' => 'Anda mendaftar di situs web resmi penyelenggara lomba.'],
+        'pembinaan' => ['label' => 'Bimbingan di portal AKSARA', 'ikon' => 'academic', 'keterangan' => 'Anda mengikuti bimbingan dosen dan mengumpulkan berkas di portal ini.'],
+        'liga' => ['label' => 'Seleksi Liga Mawapres', 'ikon' => 'trophy', 'keterangan' => 'Mahasiswa angkatan 2024 sampai dengan 2026 mengumpulkan berkas untuk diseleksi sebagai calon peserta Pilmapres.'],
+        'pendaftaran' => ['label' => 'Daftar di portal AKSARA', 'ikon' => 'users', 'keterangan' => 'Anda membentuk tim dan mendaftar lomba di portal ini.'],
     ],
 
     'rate_limit' => [
@@ -118,6 +207,14 @@ return [
     'ktm' => [
         'ekstensi' => ['jpg', 'jpeg', 'png', 'pdf'],
         'maks_kb' => 2048,
+    ],
+
+    /*
+    | Foto dan video Panggung Juara. Batas PHP (upload_max_filesize dan post_max_size) tetap berlaku bila lebih kecil.
+    */
+    'juara' => [
+        'foto' => ['ekstensi' => ['jpg', 'jpeg', 'png', 'webp'], 'maks_kb' => 4096],
+        'video' => ['ekstensi' => ['mp4', 'webm'], 'maks_kb' => 20480],
     ],
 
     'demo_password' => env('SEED_DEMO_PASSWORD'),

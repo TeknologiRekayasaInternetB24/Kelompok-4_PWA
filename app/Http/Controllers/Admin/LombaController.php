@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreLombaRequest;
 use App\Models\Lomba;
 use App\Services\BidangLombaService;
+use App\Services\KalenderService;
 use App\Services\LombaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,11 +48,14 @@ class LombaController extends Controller
         return redirect()->route('admin.lomba.show', $lomba)->with('success', 'Lomba berhasil dibuat. Tambahkan tahapan di bawah.');
     }
 
-    public function show(Lomba $lomba): View
+    public function show(Lomba $lomba, KalenderService $kalender): View
     {
         $this->authorize('update', $lomba);
 
-        return view('admin.lomba.show', ['lomba' => $lomba->load(['bidang', 'tahapan', 'pembuat'])->loadCount('pendaftaran')]);
+        return view('admin.lomba.show', [
+            'lomba' => $lomba->load(['bidang', 'tahapan', 'pembuat'])->loadCount('pendaftaran'),
+            'kegiatan' => $kalender->kegiatan(),
+        ]);
     }
 
     public function edit(Lomba $lomba, BidangLombaService $bidang): View

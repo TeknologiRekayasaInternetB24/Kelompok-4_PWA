@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin;
 
 use App\Enums\LombaStatus;
+use App\Models\BidangLomba;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * @fitur Lomba dipilih dari bidang dan kategori resminya. Nama hanya diketik untuk bidang yang belum punya daftar kategori.
+ */
 class StoreLombaRequest extends FormRequest
 {
     public function authorize(): bool
@@ -20,9 +24,12 @@ class StoreLombaRequest extends FormRequest
      */
     public function rules(): array
     {
+        $kategori = BidangLomba::find($this->integer('bidang_id'))?->kategoriSah($this->route('lomba')) ?? [];
+
         return [
             'bidang_id' => ['required', 'integer', Rule::exists('bidang_lomba', 'id')],
-            'nama' => ['required', 'string', 'max:200'],
+            'kategori' => $kategori === [] ? ['exclude'] : ['required', 'string', Rule::in($kategori)],
+            'nama' => $kategori === [] ? ['required', 'string', 'max:200'] : ['exclude'],
             'penyelenggara' => ['nullable', 'string', 'max:150'],
             'jenjang' => ['nullable', 'string', 'max:50'],
             'tahun' => ['required', 'integer', 'min:2000', 'max:2100'],
@@ -39,6 +46,6 @@ class StoreLombaRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['bidang_id' => 'bidang', 'link_resmi' => 'link resmi'];
+        return ['bidang_id' => 'bidang lomba', 'kategori' => 'kategori atau skema', 'nama' => 'nama lomba', 'link_resmi' => 'link resmi'];
     }
 }

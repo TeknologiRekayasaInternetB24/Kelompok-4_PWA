@@ -22,6 +22,7 @@ Route::get('/lomba/{lomba}', [Publik\LombaController::class, 'show'])->name('lom
 Route::get('/kalender', Publik\KalenderController::class)->name('kalender');
 Route::get('/pengumuman', [Publik\PengumumanController::class, 'index'])->name('pengumuman.index');
 Route::get('/pengumuman/{pengumuman}', [Publik\PengumumanController::class, 'show'])->name('pengumuman.show');
+Route::get('/juara/{prestasi}/media', Publik\MediaPrestasiController::class)->name('prestasi.media');
 
 /*
 | Autentikasi
@@ -106,7 +107,9 @@ Route::middleware(['auth', 'aktif', 'throttle:umum'])->group(function () {
         Route::put('tahapan/{tahapan}', [Admin\TahapanLombaController::class, 'update'])->name('tahapan.update');
         Route::delete('tahapan/{tahapan}', [Admin\TahapanLombaController::class, 'destroy'])->name('tahapan.destroy');
 
+        Route::resource('agenda', Admin\AgendaController::class)->except('show')->parameters(['agenda' => 'agenda']);
         Route::resource('pengumuman', Admin\PengumumanController::class)->except('show')->parameters(['pengumuman' => 'pengumuman']);
+        Route::resource('prestasi', Admin\PrestasiController::class)->except('show')->parameters(['prestasi' => 'prestasi']);
 
         Route::get('pengguna', [Admin\PenggunaController::class, 'index'])->name('pengguna.index');
         Route::get('pengguna/{pengguna}/edit', [Admin\PenggunaController::class, 'edit'])->name('pengguna.edit');

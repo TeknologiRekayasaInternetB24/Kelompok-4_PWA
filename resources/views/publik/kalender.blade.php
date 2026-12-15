@@ -16,7 +16,7 @@
             <p class="mt-4 max-w-xl text-lg text-white">Yang paling dekat ada di depan. Siapkan berkasnya sebelum tanggalnya tiba.</p>
 
             @if ($utama)
-                <div class="mt-10 grid gap-4 lg:grid-cols-[1.15fr_1fr]">
+                <div class="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]">
                     <a href="{{ route('lomba.show', $utama->lomba) }}" style="--lomba: {{ $utama->lomba->bidang->warna }}"
                         class="group relative grid gap-5 overflow-hidden rounded-[28px] bg-surface p-6 text-text transition duration-300 ease-[var(--ease-lembut)] hover:-translate-y-1 sm:grid-cols-[auto_1fr] sm:p-8">
                         <span class="flex w-28 flex-col items-center justify-center rounded-[20px] bg-[color-mix(in_oklab,var(--lomba)_65%,white)] py-4 text-ink">
@@ -39,7 +39,7 @@
                     </a>
 
                     @if ($berikutnya->isNotEmpty())
-                        <ol class="grid gap-3">
+                        <ol class="grid grid-cols-1 gap-3">
                             @foreach ($berikutnya as $a)
                                 <li style="--lomba: {{ $a->lomba->bidang->warna }}">
                                     <a href="{{ route('lomba.show', $a->lomba) }}"
@@ -106,7 +106,7 @@
                             'rounded-full px-2.5 py-0.5 text-xs font-extrabold',
                             'bg-brand text-white' => $r['jumlah'] > 0,
                             'bg-surface-raised text-muted' => $r['jumlah'] === 0,
-                        ])>{{ $r['jumlah'] > 0 ? $r['jumlah'].' agenda' : 'Kosong' }}</span>
+                        ])>{{ $r['jumlah'] > 0 ? $r['jumlah'].' agenda' : ($r['bulan']->endOfMonth()->isPast() ? 'Kosong' : 'Menyusul') }}</span>
                     </div>
                     @if ($sekarang)
                         <span class="absolute -top-3 left-4 rounded-full bg-aksara px-2.5 py-0.5 text-xs font-extrabold text-ink">Bulan ini</span>
@@ -137,6 +137,12 @@
                                                     {{ $hari['tanggal']->day }}
                                                     <span class="sr-only">: {{ $hari['acara']->count() }} agenda</span>
                                                 </a>
+                                            @elseif ($hari['kegiatan']->isNotEmpty())
+                                                <a href="{{ $tautanBulan }}" style="--lomba: {{ $hari['kegiatan']->first()['warna'] }}" title="{{ $hari['kegiatan']->pluck('nama')->implode(', ') }}"
+                                                    class="relative z-10 mx-auto grid size-7 place-items-center rounded-full bg-[color-mix(in_oklab,var(--lomba)_65%,white)] font-extrabold text-ink tabular-nums transition hover:scale-110">
+                                                    {{ $hari['tanggal']->day }}
+                                                    <span class="sr-only">: {{ $hari['kegiatan']->pluck('nama')->implode(', ') }}</span>
+                                                </a>
                                             @else
                                                 <span @class([
                                                     'mx-auto grid size-7 place-items-center rounded-full tabular-nums',
@@ -158,6 +164,7 @@
             @foreach ($bidang as $b)
                 <li class="flex items-center gap-2"><span class="size-3 rounded-full" style="background: color-mix(in oklab, {{ $b->warna }} 65%, white)"></span>{{ $b->nama }}</li>
             @endforeach
+            <li class="flex items-center gap-2"><span class="size-3 rounded-full bg-aksara ring-1 ring-ink"></span>Kegiatan umum AKSARA</li>
         </ul>
     </section>
 
@@ -167,11 +174,11 @@
             <p class="halte">Isi bulan</p>
             <h2 class="text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[1.05] capitalize">Agenda {{ $bulan->translatedFormat('F Y') }}</h2>
 
-            @if ($daftar->isEmpty())
+            @if ($daftar->isEmpty() && $kegiatan->isEmpty())
                 <div class="mt-8 flex flex-col items-start gap-5 rounded-[28px] bg-surface p-6 sm:flex-row sm:items-center">
                     <x-aksa class="w-20 shrink-0" aria-hidden="true" />
                     <div class="flex-1">
-                        <p class="font-bold">Tidak ada agenda di bulan ini.</p>
+                        <p class="font-bold">{{ $bulan->endOfMonth()->isPast() ? 'Tidak ada agenda di bulan ini.' : 'Jadwal bulan ini menyusul.' }}</p>
                         <p class="text-sm text-muted">Pilih bulan bertanda angka di kalender di atas, atau lihat agenda terdekat.</p>
                     </div>
                     @if ($utama)
@@ -179,7 +186,10 @@
                     @endif
                 </div>
             @else
-                <ol class="mt-8 grid gap-4 md:grid-cols-2">
+                <ol class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    @foreach ($kegiatan as $k)
+                        <li><x-kegiatan-aksara :kegiatan="$k" class="h-full rounded-[24px] bg-surface p-5" /></li>
+                    @endforeach
                     @foreach ($daftar as $a)
                         <li id="agenda-{{ $a->id }}" style="--lomba: {{ $a->lomba->bidang->warna }}" class="group/agenda scroll-mt-28">
                             <a href="{{ route('lomba.show', $a->lomba) }}"

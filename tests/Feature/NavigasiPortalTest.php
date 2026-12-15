@@ -14,7 +14,7 @@ it('menampilkan header portal mahasiswa di beranda dan halaman publik', function
         ->assertSee('Navigasi Mahasiswa')
         ->assertSeeInOrder(['Beranda', 'Lomba', 'Tim Saya', 'Pendaftaran', 'Bimbingan'])
         ->assertSee('Katalog Lomba')
-        ->assertDontSee('Minta Akun');
+        ->assertDontSee('Buat Akun');
 })->with(['/mahasiswa', '/lomba', '/kalender']);
 
 it('menampilkan header portal dosen dengan dropdown bimbingan', function () {

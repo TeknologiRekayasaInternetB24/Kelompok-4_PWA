@@ -34,7 +34,7 @@ pendaftaran 1—N berkas
 tim 1—N draf 1—N umpan_balik
 tim 1—N bimbingan
 users 1—N pengumuman (penulis)
-lomba 1—N prestasi, tim 1—N prestasi (opsional)
+bidang_lomba 1—N prestasi, tim 1—N prestasi (opsional)
 users 1—N tim (ketua), users 1—N tim (dosen pembimbing)
 ```
 
@@ -79,7 +79,8 @@ Role disimpan di tabel bawaan `spatie/laravel-permission` (`roles`, `model_has_r
 |---|---|---|
 | id | bigint PK | |
 | bidang_id | FK bidang_lomba | index |
-| nama | string(200) | |
+| kategori | string(200) null | kategori resmi dari `config/aksara.php` bagian `kategori_lomba` |
+| nama | string(200) | disusun dari bidang dan kategori |
 | slug | string(220) | unik |
 | penyelenggara | string(150) null | |
 | jenjang | string(50) null | |
@@ -230,12 +231,14 @@ Tanpa `softDeletes` dan tanpa operasi hapus di aplikasi (riwayat revisi harus ut
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | id | bigint PK | |
-| lomba_id | FK lomba | |
+| bidang_id | FK bidang_lomba | |
+| kategori | string(120) null | kategori, skema, atau divisi resmi dari `config/aksara.php` bagian `kategori_lomba` |
 | tim_id | FK tim null | |
 | judul_karya | string(200) null | |
 | peringkat | string(60) | contoh: Juara 1, Finalis |
 | tahun | smallint | index |
 | bukti_path | string(255) null | |
+| media_path | string(255) null | foto atau video Panggung Juara, disk privat |
 | ditampilkan | boolean | default false |
 | diverifikasi_oleh | FK users null | |
 | timestamps, softDeletes | | |
@@ -257,12 +260,26 @@ Tabel pendukung, bukan bagian 14 tabel inti.
 
 Yang dicatat: persetujuan atau penolakan akun, perubahan role, verifikasi pendaftaran, perubahan status lomba, hapus data penting, login gagal beruntun.
 
+### 4.15 agenda dan agenda_bidang
+
+Agenda AKSARA di luar tahapan lomba. `agenda_bidang` berisi pasangan `agenda_id` dan `bidang_id`. Tanpa pasangan berarti agenda umum.
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | bigint PK | |
+| nama | string(150) | |
+| mulai, selesai | date null | diisi bila tanggalnya pasti |
+| bulan | date null | tanggal 1, diisi bila baru diketahui bulannya. `mulai` dan `bulan` kosong berarti menyusul |
+| waktu | string(60) null | mengganti tulisan bulan |
+| timestamps | | |
+
 ## 5. Seeder
 
 | Seeder | Isi |
 |---|---|
 | `RoleSeeder` | 4 role |
 | `BidangLombaSeeder` | 6 bidang beserta warna (lihat tabel di bawah) |
+| `AgendaSeeder` | 6 agenda resmi AKSARA, hanya bila tabelnya kosong |
 | `UserSeeder` | 1 akun demo per role, password dari `SEED_DEMO_PASSWORD` di `.env` |
 | `LombaSeeder` | 2 sampai 3 lomba dummy per bidang dengan tahapan |
 | `PengumumanSeeder` | 5 pengumuman, sebagian terjadwal |

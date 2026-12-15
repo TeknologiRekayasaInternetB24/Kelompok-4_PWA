@@ -16,7 +16,7 @@ class Prestasi extends Model
 
     protected $table = 'prestasi';
 
-    protected $fillable = ['lomba_id', 'tim_id', 'judul_karya', 'peringkat', 'tahun', 'bukti_path', 'ditampilkan', 'diverifikasi_oleh'];
+    protected $fillable = ['bidang_id', 'kategori', 'tim_id', 'judul_karya', 'peringkat', 'tahun', 'bukti_path', 'media_path', 'ditampilkan', 'diverifikasi_oleh'];
 
     protected function casts(): array
     {
@@ -26,14 +26,37 @@ class Prestasi extends Model
         ];
     }
 
-    public function lomba(): BelongsTo
+    public function bidang(): BelongsTo
     {
-        return $this->belongsTo(Lomba::class, 'lomba_id');
+        return $this->belongsTo(BidangLomba::class, 'bidang_id');
+    }
+
+    /**
+     * Nama bidang dan kategori, misalnya "KMIPN, Hackathon".
+     */
+    public function namaLomba(): string
+    {
+        return blank($this->kategori) ? $this->bidang->nama : $this->bidang->namaLomba($this->kategori, ', ');
     }
 
     public function tim(): BelongsTo
     {
         return $this->belongsTo(Tim::class, 'tim_id');
+    }
+
+    public function isVideo(): bool
+    {
+        return in_array(pathinfo((string) $this->media_path, PATHINFO_EXTENSION), config('aksara.juara.video.ekstensi'), true);
+    }
+
+    /**
+     * Penanda `v` berganti saat media diganti, supaya browser tidak memakai simpanan lama.
+     */
+    public function urlMedia(): ?string
+    {
+        return $this->media_path
+            ? route('prestasi.media', ['prestasi' => $this, 'v' => substr(md5($this->media_path), 0, 8)])
+            : null;
     }
 
     public function scopeDitampilkan(Builder $query): void

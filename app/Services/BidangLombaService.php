@@ -26,7 +26,7 @@ class BidangLombaService
      */
     public function semuaDenganJumlahLomba(): Collection
     {
-        return BidangLomba::urut()->withCount(['lomba', 'lomba as lomba_publik_count' => fn ($q) => $q->publik()])->get();
+        return BidangLomba::urut()->with(['lomba' => fn ($q) => $q->orderByDesc('tahun')->orderBy('nama')])->withCount(['lomba', 'lomba as lomba_publik_count' => fn ($q) => $q->publik()])->get();
     }
 
     /**
@@ -41,11 +41,12 @@ class BidangLombaService
     }
 
     /**
+     * Slug tidak ikut berubah saat nama diganti: kategori resmi, maskot, dan kegiatan di config memakai slug ini.
+     *
      * @param  array<string, mixed>  $data
      */
     public function update(BidangLomba $bidang, array $data): BidangLomba
     {
-        $data['slug'] = Str::slug($data['nama']);
         $data['warna'] = strtoupper($data['warna']);
         $bidang->update($data);
 
@@ -54,8 +55,8 @@ class BidangLombaService
 
     public function delete(BidangLomba $bidang): void
     {
-        if ($bidang->lomba()->withTrashed()->exists() || $bidang->tim()->withTrashed()->exists()) {
-            throw ValidationException::withMessages(['bidang' => 'Bidang masih dipakai oleh lomba atau tim, tidak dapat dihapus.']);
+        if ($bidang->lomba()->withTrashed()->exists() || $bidang->tim()->withTrashed()->exists() || $bidang->prestasi()->withTrashed()->exists() || $bidang->agenda()->exists()) {
+            throw ValidationException::withMessages(['bidang' => 'Bidang masih dipakai oleh lomba, tim, prestasi, atau agenda, tidak dapat dihapus.']);
         }
 
         $this->audit->record('bidang.dihapus', $bidang, ['nama' => $bidang->nama]);

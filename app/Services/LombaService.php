@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\BidangLomba;
 use App\Models\Lomba;
 use App\Models\TahapanLomba;
 use App\Models\User;
@@ -99,6 +100,8 @@ class LombaService
      */
     public function create(array $data, User $pembuat): Lomba
     {
+        $data = $this->lengkapiNama($data);
+
         return DB::transaction(function () use ($data, $pembuat): Lomba {
             $lomba = Lomba::create([
                 ...$data,
@@ -117,6 +120,8 @@ class LombaService
      */
     public function update(Lomba $lomba, array $data): Lomba
     {
+        $data = $this->lengkapiNama($data, $lomba);
+
         return DB::transaction(function () use ($lomba, $data): Lomba {
             $statusLama = $lomba->status->value;
 
@@ -166,6 +171,26 @@ class LombaService
     public function deleteTahapan(TahapanLomba $tahapan): void
     {
         $tahapan->delete();
+    }
+
+    /**
+     * Nama mengikuti bidang dan kategori. Nama lama dipertahankan selama bidang dan kategorinya tidak diganti.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function lengkapiNama(array $data, ?Lomba $lama = null): array
+    {
+        $data['kategori'] ??= null;
+
+        if ($data['kategori'] === null) {
+            return $data;
+        }
+
+        $tetap = $lama?->kategori === $data['kategori'] && $lama->bidang_id === (int) $data['bidang_id'];
+        $data['nama'] = $tetap ? $lama->nama : BidangLomba::findOrFail($data['bidang_id'])->namaLomba($data['kategori']);
+
+        return $data;
     }
 
     private function slugUnik(string $nama, int $tahun, ?int $abaikanId = null): string
