@@ -49,8 +49,9 @@ Memuat perkenalan AKSARA, enam bidang lomba, cara ikut, timeline lomba setahun, 
 - Dosen pembina tiap bidang diisi di `config/aksara.php` bagian `dosen_pembina` dan tampil di panel bidangnya.
 - Menu Katalog dan Jadwal di header menuju bagian `#lomba` dan `#timeline`. Halaman lengkapnya dibuka lewat tombol di bagian itu.
 - Panggung Juara menampilkan foto atau video prestasi yang ditandai tampil, disaring per bidang. Prestasi tanpa media memakai maskot bidangnya.
-- **Kode:** `Publik\BerandaController`, `publik/beranda.blade.php`, `components/timeline-bulan`, `components/galeri-juara`, `resources/js/galeri-juara.js`
-- **Test:** `PublikTest.php`
+- Hero dapat menampilkan Aksa 3D dari Spline. URL scene diisi di `AKSARA_HERO_SCENE` (`config/aksara.php` bagian `hero`). Bila kosong, layar di bawah 768 px, `prefers-reduced-motion` aktif, atau koneksi lambat, hero memakai Aksa 2D. Runtime Spline diimpor dinamis hanya saat hero terlihat.
+- **Kode:** `Publik\BerandaController`, `publik/beranda.blade.php`, `components/timeline-bulan`, `components/galeri-juara`, `components/hero-3d`, `resources/js/galeri-juara.js`, `resources/js/hero-3d.js`
+- **Test:** `PublikTest.php`, `Hero3dTest.php`
 
 ### Katalog dan detail lomba (`/lomba`)
 
