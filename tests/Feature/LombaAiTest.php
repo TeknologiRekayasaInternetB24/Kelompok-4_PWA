@@ -15,7 +15,11 @@ function balasanGroq(string $isi): array
 }
 
 beforeEach(function () {
-    config(['services.groq.key' => 'gsk_uji_rahasia', 'services.groq.model' => 'llama-3.3-70b-versatile']);
+    config([
+        'services.groq.key' => 'gsk_uji_rahasia',
+        'services.groq.url' => 'https://api.groq.com/openai/v1/chat/completions',
+        'services.groq.model' => 'llama-3.3-70b-versatile',
+    ]);
 });
 
 it('menampilkan tombol AI di form tambah lomba', function () {
