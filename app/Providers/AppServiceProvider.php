@@ -62,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('lupa-password', fn (Request $request) => Limit::perHour((int) config('aksara.rate_limit.lupa_password_per_jam'))->by($request->ip()));
         RateLimiter::for('register', fn (Request $request) => Limit::perHour((int) config('aksara.rate_limit.register_per_jam'))->by($request->ip()));
         RateLimiter::for('unggah', fn (Request $request) => Limit::perMinute((int) config('aksara.rate_limit.unggah_per_menit'))->by($request->user()?->id ?: $request->ip()));
+        RateLimiter::for('ai', fn (Request $request) => Limit::perMinute((int) config('aksara.rate_limit.ai_per_menit'))->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('umum', fn (Request $request) => Limit::perMinute((int) config('aksara.rate_limit.umum_per_menit'))->by($request->user()?->id ?: $request->ip()));
     }
 }

@@ -102,6 +102,8 @@ Route::middleware(['auth', 'aktif', 'throttle:umum'])->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
 
         Route::resource('bidang', Admin\BidangLombaController::class)->except('show')->parameters(['bidang' => 'bidang']);
+        Route::post('lomba/ai/deskripsi', [Admin\LombaAiController::class, 'deskripsi'])->middleware('throttle:ai')->name('lomba.ai.deskripsi');
+        Route::post('lomba/ai/jenjang', [Admin\LombaAiController::class, 'jenjang'])->middleware('throttle:ai')->name('lomba.ai.jenjang');
         Route::resource('lomba', Admin\LombaController::class);
         Route::post('lomba/{lomba}/tahapan', [Admin\TahapanLombaController::class, 'store'])->name('lomba.tahapan.store');
         Route::put('tahapan/{tahapan}', [Admin\TahapanLombaController::class, 'update'])->name('tahapan.update');

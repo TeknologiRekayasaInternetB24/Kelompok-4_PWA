@@ -3,7 +3,7 @@
     <x-page-header :title="$edit ? 'Ubah '.$lomba->nama : 'Tambah Lomba'" :back="$edit ? route('admin.lomba.show', $lomba) : route('admin.lomba.index')" />
 
     <form method="POST" action="{{ $edit ? route('admin.lomba.update', $lomba) : route('admin.lomba.store') }}" class="grid gap-6 lg:grid-cols-[1fr_340px]"
-        x-data="{ bidang: @js((string) old('bidang_id', $lomba->bidang_id)), berkategori: @js($bidang->filter->kategoriResmi()->map(fn ($b) => (string) $b->id)->values()) }">
+        x-data="formLomba(@js((string) old('bidang_id', $lomba->bidang_id)), @js($bidang->filter->kategoriResmi()->map(fn ($b) => (string) $b->id)->values()), @js(['deskripsi' => route('admin.lomba.ai.deskripsi'), 'jenjang' => route('admin.lomba.ai.jenjang')]))">
         @csrf
         @if ($edit) @method('PUT') @endif
         <x-card title="Informasi lomba">
@@ -13,7 +13,20 @@
                 <div x-cloak x-show="bidang && ! berkategori.includes(bidang)">
                     <x-input label="Nama lomba" name="nama" :value="$lomba->nama" required maxlength="200" x-bind:disabled="! bidang || berkategori.includes(bidang)" hint="Bidang ini belum memiliki daftar kategori resmi." />
                 </div>
-                <x-textarea label="Deskripsi" name="deskripsi" :value="$lomba->deskripsi" rows="5" required />
+                <div class="space-y-2">
+                    <x-textarea label="Deskripsi" name="deskripsi" :value="$lomba->deskripsi" rows="5" required />
+                    {{-- @fitur Tombol AI Groq: aktif setelah kategori dipilih atau nama lomba diketik --}}
+                    <div class="flex flex-wrap items-center gap-2">
+                        @foreach (['deskripsi' => 'Buat Deskripsi AI', 'jenjang' => 'Tebak Jenjang AI'] as $jenis => $teks)
+                            <button type="button" x-on:click="mintaAi('{{ $jenis }}')" x-bind:disabled="memuat !== null"
+                                class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm font-bold text-text transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50">
+                                <x-icon name="sparkles" class="size-4" />
+                                <span x-text="memuat === '{{ $jenis }}' ? 'Memproses...' : '{{ $teks }}'">{{ $teks }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                    <p x-cloak x-show="pesan" x-text="pesan" role="status" aria-live="polite" class="text-sm font-semibold" x-bind:class="berhasil ? 'text-success' : 'text-warning'"></p>
+                </div>
                 <x-textarea label="Syarat peserta" name="syarat" :value="$lomba->syarat" rows="4" />
                 <x-textarea label="Panduan" name="panduan" :value="$lomba->panduan" rows="4" />
             </div>
