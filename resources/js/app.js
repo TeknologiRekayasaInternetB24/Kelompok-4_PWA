@@ -361,6 +361,62 @@ Alpine.data('pengumumanTerbuka', () => ({
 }));
 
 /*
+ * @fitur Form lomba admin: bidang terpilih menentukan kategori resmi, dan dua tombol AI (Groq)
+ * mengisi deskripsi atau jenjang. Judul untuk AI = kategori terpilih, atau nama lomba bila bidang tanpa kategori.
+ */
+Alpine.data('formLomba', (bidangAwal, berkategori, url) => ({
+    bidang: bidangAwal,
+    berkategori,
+    memuat: null,
+    berhasil: false,
+    pesan: '',
+
+    medan(nama) {
+        return this.$root.querySelector(`[name="${nama}"]:not(:disabled)`);
+    },
+
+    judul() {
+        return (this.medan('kategori')?.value || this.medan('nama')?.value || '').trim();
+    },
+
+    async mintaAi(jenis) {
+        if (this.memuat) {
+            return;
+        }
+        if (!this.judul()) {
+            this.berhasil = false;
+            this.pesan = 'Pilih kategori atau isi nama lomba dulu.';
+            return;
+        }
+        this.memuat = jenis;
+        this.pesan = '';
+        try {
+            const res = await fetch(url[jenis], {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.medan('_token').value },
+                body: JSON.stringify({
+                    judul: this.judul(),
+                    bidang_id: this.bidang || null,
+                    penyelenggara: this.medan('penyelenggara')?.value || null,
+                    deskripsi: this.medan('deskripsi')?.value || null,
+                }),
+            });
+            const hasil = res.ok ? await res.json() : { ok: false, pesan: res.status === 429 ? 'Terlalu sering memakai AI. Coba lagi sebentar lagi.' : 'Layanan AI sedang tidak bisa dipakai. Silakan isi manual.' };
+            if (hasil.ok) {
+                this.medan(jenis).value = hasil[jenis];
+            }
+            this.berhasil = hasil.ok;
+            this.pesan = hasil.pesan;
+        } catch {
+            this.berhasil = false;
+            this.pesan = 'Tidak dapat menghubungi layanan AI. Silakan isi manual.';
+        } finally {
+            this.memuat = null;
+        }
+    },
+}));
+
+/*
  * Aksa 3D: elemen [data-aksa-3d] (lihat components/aksa.blade.php) dipasang oleh modul terpisah berisi
  * Three.js, dan modul itu baru diunduh bila halaman memang memuat Aksa.
  */

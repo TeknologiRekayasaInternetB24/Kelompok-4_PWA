@@ -176,6 +176,7 @@ return [
         'lupa_password_per_jam' => 5,
         'unggah_per_menit' => 20,
         'umum_per_menit' => 120,
+        'ai_per_menit' => 15,
     ],
 
     /*
