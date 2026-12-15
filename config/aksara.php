@@ -152,12 +152,12 @@ return [
     */
     'maskot' => [
         'aksa' => ['nama' => 'Aksa', 'gambar' => 'aksa.png', 'peran' => 'Burung hantu pembawa lampu ide'],
-        'pkm' => ['nama' => 'Pika', 'gambar' => 'pika.png', 'peran' => 'Tunas yang terus tumbuh', 'logo' => 'pkm.png', 'jalur' => 'tautan', 'tautan' => env('AKSARA_TAUTAN_PKM'), 'sapaan' => 'Cocok untuk Anda yang memiliki ide riset atau usaha.'],
-        'pilmapres' => ['nama' => 'Pilo', 'gambar' => 'pilo.png', 'peran' => 'Kucing bertoga bermedali', 'logo' => 'pilmapres.png', 'jalur' => 'liga', 'sapaan' => 'Cocok untuk Anda yang memiliki prestasi dan gagasan kreatif.'],
-        'satria-data' => ['nama' => 'Sata', 'gambar' => 'sata.png', 'peran' => 'Aksolotl pencinta grafik', 'logo' => 'satria-data.png', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang senang mengolah data.'],
-        'olivia' => ['nama' => 'Oliv', 'gambar' => 'oliv.png', 'peran' => 'Kelinci bermahkota laurel', 'logo' => 'olivia.png', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang ingin menguji keterampilan vokasi.'],
-        'kmipn' => ['nama' => 'Emi', 'gambar' => 'emi.png', 'peran' => 'Rubah cerdik bertanda kode', 'logo' => 'kmipn.png', 'latar_logo' => '#FEF7E7', 'jalur' => 'pembinaan', 'catatan_jalur' => 'Informasi KMIPN dari dosen mitra diumumkan di portal AKSARA.', 'sapaan' => 'Cocok untuk Anda yang menekuni perangkat lunak, IoT, atau bisnis TIK.'],
-        'gemastik' => ['nama' => 'Gema', 'gambar' => 'gema.png', 'peran' => 'Robot kecil berantena', 'logo' => 'gemastik.png', 'latar_logo' => '#F8F8F8', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang menekuni pemrograman atau keamanan siber.'],
+        'pkm' => ['nama' => 'Pika', 'gambar' => 'pika.png', 'model' => 'Pika_2D.glb', 'aspek' => 'aspect-[4/5]', 'peran' => 'Tunas yang terus tumbuh', 'logo' => 'pkm.png', 'jalur' => 'tautan', 'tautan' => env('AKSARA_TAUTAN_PKM'), 'sapaan' => 'Cocok untuk Anda yang memiliki ide riset atau usaha.'],
+        'pilmapres' => ['nama' => 'Pilo', 'gambar' => 'pilo.png', 'model' => 'Pilo_2D.glb', 'aspek' => 'aspect-square', 'peran' => 'Kucing bertoga bermedali', 'logo' => 'pilmapres.png', 'jalur' => 'liga', 'sapaan' => 'Cocok untuk Anda yang memiliki prestasi dan gagasan kreatif.'],
+        'satria-data' => ['nama' => 'Sata', 'gambar' => 'sata.png', 'model' => 'Sata_2D.glb', 'aspek' => 'aspect-[10/9]', 'peran' => 'Aksolotl pencinta grafik', 'logo' => 'satria-data.png', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang senang mengolah data.'],
+        'olivia' => ['nama' => 'Oliv', 'gambar' => 'oliv.png', 'model' => 'Oliv_2D.glb', 'aspek' => 'aspect-[4/5]', 'peran' => 'Kelinci bermahkota laurel', 'logo' => 'olivia.png', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang ingin menguji keterampilan vokasi.'],
+        'kmipn' => ['nama' => 'Emi', 'gambar' => 'emi.png', 'model' => 'Emi_2D.glb', 'aspek' => 'aspect-square', 'peran' => 'Rubah cerdik bertanda kode', 'logo' => 'kmipn.png', 'latar_logo' => '#FEF7E7', 'jalur' => 'pembinaan', 'catatan_jalur' => 'Informasi KMIPN dari dosen mitra diumumkan di portal AKSARA.', 'sapaan' => 'Cocok untuk Anda yang menekuni perangkat lunak, IoT, atau bisnis TIK.'],
+        'gemastik' => ['nama' => 'Gema', 'gambar' => 'gema.png', 'model' => 'Gema_2D.glb', 'aspek' => 'aspect-square', 'peran' => 'Robot kecil berantena', 'logo' => 'gemastik.png', 'latar_logo' => '#F8F8F8', 'jalur' => 'pembinaan', 'sapaan' => 'Cocok untuk Anda yang menekuni pemrograman atau keamanan siber.'],
     ],
 
     /*

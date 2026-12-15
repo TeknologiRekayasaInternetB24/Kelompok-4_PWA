@@ -19,7 +19,7 @@
                     <x-tombol-pil :href="route('dosen.draf.index')" variant="garis-terang">Review draf</x-tombol-pil>
                 </div>
             </div>
-            <x-aksa class="hidden w-36 shrink-0 md:block lg:w-44 xl:w-52" aria-hidden="true" />
+            <x-aksa menyambut class="hidden w-36 shrink-0 md:block lg:w-44 xl:w-52" aria-hidden="true" />
         </div>
     </x-slot:hero>
 
