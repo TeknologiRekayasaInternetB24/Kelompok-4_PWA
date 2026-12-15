@@ -8,16 +8,20 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBidangLombaRequest;
 use App\Models\BidangLomba;
 use App\Services\BidangLombaService;
+use App\Services\KalenderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class BidangLombaController extends Controller
 {
-    public function index(BidangLombaService $service): View
+    public function index(BidangLombaService $service, KalenderService $kalender): View
     {
         $this->authorize('viewAny', BidangLomba::class);
 
-        return view('admin.bidang.index', ['bidang' => $service->semuaDenganJumlahLomba()]);
+        return view('admin.bidang.index', [
+            'bidang' => $service->semuaDenganJumlahLomba(),
+            'kegiatan' => $kalender->kegiatan(),
+        ]);
     }
 
     public function create(): View

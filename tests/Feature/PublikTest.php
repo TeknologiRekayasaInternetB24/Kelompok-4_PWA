@@ -6,6 +6,7 @@ use App\Models\Lomba;
 use App\Models\Pengumuman;
 use App\Models\Prestasi;
 use App\Models\TahapanLomba;
+use Database\Seeders\AgendaSeeder;
 
 it('menampilkan bidang, tenggat, dan pengumuman di beranda', function () {
     $bidang = BidangLomba::factory()->create(['nama' => 'Gemastik', 'warna' => '#2DDBB2']);
@@ -29,11 +30,11 @@ it('menampilkan jalur tiap bidang, cara ikut, dan FAQ di beranda', function () {
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Dari akun sampai jalur bidangmu')
-        ->assertSee('Jalur: Tautan langsung')
+        ->assertSee('Cara mendaftar lomba')
+        ->assertSee('Cara ikut: Daftar di situs penyelenggara')
         ->assertSee('https://contoh.test/pkm')
-        ->assertSee('Jalur: Liga Mawapres')
-        ->assertSee('Jalur: Pembinaan internal')
+        ->assertSee('Cara ikut: Seleksi Liga Mawapres')
+        ->assertSee('Cara ikut: Bimbingan di portal AKSARA')
         ->assertSee('Pertanyaan yang sering diajukan')
         ->assertSee('Bersama <span class="stabilo not-italic">AKSARA</span> jadi pemenang.', false);
 });
@@ -43,36 +44,42 @@ it('menampilkan KMIPN sebagai pembinaan internal dengan catatan dosen mitra', fu
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Jalur: Pembinaan internal')
-        ->assertDontSee('Jalur: Pendaftaran tim')
-        ->assertSee('Informasi lomba dari dosen mitra KMIPN disampaikan melalui website AKSARA.');
+        ->assertSee('Cara ikut: Bimbingan di portal AKSARA')
+        ->assertDontSee('Cara ikut: Daftar di portal AKSARA')
+        ->assertSee('Informasi KMIPN dari dosen mitra diumumkan di portal AKSARA.')
+        ->assertSeeInOrder(['Dosen pembina', 'David', 'Irianti', 'Dea', 'Widita', 'Yesta', 'Weny']);
+});
+
+it('tidak menampilkan dosen pembina pada bidang yang belum memilikinya', function () {
+    BidangLomba::factory()->create(['nama' => 'PKM', 'slug' => 'pkm']);
+
+    $this->get('/')->assertOk()->assertDontSee('Dosen pembina');
 });
 
 it('tidak menampilkan tombol tautan langsung bila tautan bidang belum diisi', function () {
     config(['aksara.maskot.pkm.tautan' => null]);
     BidangLomba::factory()->create(['nama' => 'PKM', 'slug' => 'pkm']);
 
-    $this->get('/')->assertOk()->assertSee('Jalur: Tautan langsung')->assertDontSee('Buka website PKM');
+    $this->get('/')->assertOk()->assertSee('Cara ikut: Daftar di situs penyelenggara')->assertDontSee('Buka website PKM');
 });
 
 it('menampilkan hanya prestasi yang ditandai tampil di beranda', function () {
-    $lomba = Lomba::factory()->create(['nama' => 'Gemastik Nasional']);
-    Prestasi::factory()->for($lomba)->create(['peringkat' => 'Medali Emas']);
+    Prestasi::factory()->create(['peringkat' => 'Medali Emas', 'kategori' => 'Keamanan Siber']);
     Prestasi::factory()->disembunyikan()->create(['peringkat' => 'Prestasi Tersembunyi']);
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Gemastik Nasional')
+        ->assertSee('Keamanan Siber')
         ->assertSee('Medali Emas')
         ->assertDontSee('Prestasi Tersembunyi')
-        ->assertDontSee('Panggung juara sedang disiapkan');
+        ->assertDontSee('Belum ada data prestasi');
 });
 
 it('menampilkan panggung kosong dan info dana kompetisi bila belum ada prestasi', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('Panggung juara sedang disiapkan')
-        ->assertSee('Dana kompetisi untuk timmu');
+        ->assertSee('Belum ada data prestasi')
+        ->assertSee('Bantuan dana lomba');
 });
 
 it('menyembunyikan lomba draf dari katalog dan detail publik', function () {
@@ -136,4 +143,24 @@ it('menampilkan agenda terdekat di atas dan dua belas bulan di kalender', functi
         $respons->assertSee(route('kalender', ['bulan' => now()->setMonth($bulan)->format('Y-m')]), false);
     }
     expect($respons->viewData('terdekat')->pluck('nama_tahap')->all())->not->toContain('Agenda Lewat');
+});
+
+it('menampilkan kegiatan AKSARA bertanggal, perkiraan bulan, dan bulan yang jadwalnya menyusul', function () {
+    $this->travelTo('2026-12-14');
+    $this->seed(AgendaSeeder::class);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Desember 2026, 1 kegiatan')
+        ->assertSee('Januari 2027, 4 kegiatan')
+        ->assertSee('Akhir Desember 2026, tanggal menyusul')
+        ->assertSeeInOrder(['Sosialisasi PKM', 'Liga Mawapres', '16 Januari 2027', 'Bantuan Kompetisi', 'Sosialisasi Gemastik dan KMIPN', 'Menyusul'])
+        ->assertDontSee(['Tanggal belum ditentukan', 'Sosialisasi Pilmapres']);
+
+    $this->get('/kalender?bulan=2027-01')
+        ->assertOk()
+        ->assertSee('4 agenda')
+        ->assertSee('title="Liga Mawapres"', false)
+        ->assertSee('Sosialisasi Penalaran dan Bantuan Kompetisi')
+        ->assertDontSee('Tidak ada agenda di bulan ini.');
 });

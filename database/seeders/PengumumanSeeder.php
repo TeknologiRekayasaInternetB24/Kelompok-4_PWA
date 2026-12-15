@@ -12,14 +12,14 @@ class PengumumanSeeder extends Seeder
     public function run(): void
     {
         $admin = User::where('email', 'admin@aksara.test')->firstOrFail();
-        $pkm = Lomba::where('nama', 'PKM Riset Eksakta')->first();
+        $pkm = Lomba::where('nama', 'PKM Riset Eksakta (PKM-RE)')->first();
         $gemastik = Lomba::where('nama', 'Gemastik Keamanan Siber')->first();
 
         $data = [
-            ['Portal Lomba AKSARA resmi diluncurkan', "Mulai hari ini seluruh informasi lomba, pendaftaran tim, dan pembinaan dikelola melalui portal ini.\n\nSilakan minta akun menggunakan email kampus. Admin akan memverifikasi dalam 1x24 jam.", now()->subDays(10), true, null],
-            ['Pendaftaran PKM tahun ini dibuka', 'Pendaftaran tim PKM telah dibuka. Ketua tim wajib mengunggah proposal internal sebelum tenggat untuk direview oleh dosen pembina.', now()->subDays(5), false, $pkm],
+            ['Portal Lomba AKSARA resmi diluncurkan', "Mulai hari ini seluruh informasi lomba, pendaftaran tim, dan pembinaan dikelola melalui portal ini.\n\nSilakan buat akun menggunakan email kampus. Admin akan memeriksa akun Anda dalam 1 x 24 jam.", now()->subDays(10), true, null],
+            ['Pendaftaran PKM tahun ini dibuka', 'Pendaftaran tim PKM telah dibuka. Ketua tim wajib mengunggah proposal internal sebelum tenggat untuk ditinjau oleh dosen pembina.', now()->subDays(5), false, $pkm],
             ['Kelas persiapan Gemastik Keamanan Siber', 'AKSARA mengadakan kelas persiapan CTF setiap Sabtu pukul 09.00 di Lab Keamanan Jaringan. Terbuka untuk semua mahasiswa.', now()->subDays(2), false, $gemastik],
-            ['Jadwal review internal proposal', 'Review internal proposal dilaksanakan bertahap per bidang. Pantau kalender untuk tanggal masing-masing bidang.', now()->subHours(6), false, null],
+            ['Jadwal peninjauan internal proposal', 'Peninjauan internal proposal dilaksanakan secara bertahap untuk setiap bidang. Silakan lihat kalender untuk mengetahui tanggalnya.', now()->subHours(6), false, null],
             ['Sosialisasi Pilmapres (terjadwal)', 'Pengumuman ini terjadwal dan belum tampil di halaman publik sampai tanggal terbit.', now()->addDays(3), false, null],
         ];
 

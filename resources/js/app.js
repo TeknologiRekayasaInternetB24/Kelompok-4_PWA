@@ -1,7 +1,12 @@
 import Alpine from 'alpinejs';
 import focus from '@alpinejs/focus';
+import galeriJuara from './galeri-juara';
+import hero3d from './hero-3d';
 
 window.Alpine = Alpine;
+
+Alpine.data('hero3d', hero3d);
+Alpine.data('galeriJuara', galeriJuara);
 
 /**
  * Konfirmasi sebelum submit form berbahaya: <form data-confirm="Yakin?">

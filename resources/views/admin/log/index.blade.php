@@ -5,7 +5,7 @@
         <label for="aksi" class="sr-only">Jenis aksi</label>
         <select id="aksi" name="aksi" class="field w-full sm:w-64" onchange="this.form.submit()">
             <option value="">Semua aksi</option>
-            @foreach (['akun' => 'Akun', 'pendaftaran' => 'Pendaftaran', 'lomba' => 'Lomba', 'tim' => 'Tim', 'auth' => 'Autentikasi', 'pengumuman' => 'Pengumuman', 'bidang' => 'Bidang'] as $v => $l)
+            @foreach (['akun' => 'Akun', 'pendaftaran' => 'Pendaftaran', 'lomba' => 'Lomba', 'agenda' => 'Agenda', 'tim' => 'Tim', 'auth' => 'Autentikasi', 'pengumuman' => 'Pengumuman', 'bidang' => 'Bidang'] as $v => $l)
                 <option value="{{ $v }}" @selected(($filter['aksi'] ?? '') === $v)>{{ $l }}</option>
             @endforeach
         </select>

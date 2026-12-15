@@ -26,10 +26,10 @@ class TimSeeder extends Seeder
         $admin = $u('admin@aksara.test');
 
         $tim = [
-            ['Tim Inovasi Hijau', 'pkm', 'mahasiswa@aksara.test', ['siti@aksara.test', 'rizky@aksara.test'], $dosen, 'PKM Riset Eksakta', PendaftaranStatus::Diajukan],
+            ['Tim Inovasi Hijau', 'pkm', 'mahasiswa@aksara.test', ['siti@aksara.test', 'rizky@aksara.test'], $dosen, 'PKM Riset Eksakta (PKM-RE)', PendaftaranStatus::Diajukan],
             ['Garuda Siber', 'gemastik', 'dewi@aksara.test', ['mahasiswa@aksara.test', 'fajar@aksara.test'], $dosen, 'Gemastik Keamanan Siber', PendaftaranStatus::Terverifikasi],
-            ['Nusantara IoT', 'kmipn', 'anisa@aksara.test', ['galih@aksara.test'], $hendra, 'KMIPN Internet of Things', PendaftaranStatus::Ditolak],
-            ['Data Ksatria', 'satria-data', 'nadia@aksara.test', ['rizky@aksara.test'], null, 'Big Data Challenge Satria Data', PendaftaranStatus::Draf],
+            ['Nusantara IoT', 'kmipn', 'anisa@aksara.test', ['galih@aksara.test'], $hendra, 'KMIPN Internet of Things (IoT)', PendaftaranStatus::Ditolak],
+            ['Data Ksatria', 'satria-data', 'nadia@aksara.test', ['rizky@aksara.test'], null, 'Satria Data Big Data Challenge (BDC)', PendaftaranStatus::Draf],
         ];
 
         foreach ($tim as [$nama, $slug, $ketuaEmail, $anggota, $pembimbing, $namaLomba, $status]) {

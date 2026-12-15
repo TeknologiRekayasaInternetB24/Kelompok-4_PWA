@@ -17,6 +17,7 @@ $area = [
     '/dosen/pendaftaran' => ['dosen'],
     '/admin' => ['admin', 'super_admin'],
     '/admin/lomba' => ['admin', 'super_admin'],
+    '/admin/agenda' => ['admin', 'super_admin'],
     '/admin/bidang' => ['admin', 'super_admin'],
     '/admin/pengumuman' => ['admin', 'super_admin'],
     '/admin/pengguna' => ['admin', 'super_admin'],

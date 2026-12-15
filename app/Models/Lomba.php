@@ -20,7 +20,7 @@ class Lomba extends Model
     protected $table = 'lomba';
 
     protected $fillable = [
-        'bidang_id', 'nama', 'slug', 'penyelenggara', 'jenjang', 'tahun',
+        'bidang_id', 'kategori', 'nama', 'slug', 'penyelenggara', 'jenjang', 'tahun',
         'deskripsi', 'syarat', 'panduan', 'link_resmi', 'atribut', 'status', 'dibuat_oleh',
     ];
 

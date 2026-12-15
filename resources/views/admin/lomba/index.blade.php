@@ -1,5 +1,5 @@
 <x-layouts.app title="Kelola Lomba">
-    <x-page-header title="Kelola Lomba" subtitle="Lomba berstatus Draf tidak tampil di halaman publik.">
+    <x-page-header title="Kelola Lomba" :back="route('admin.bidang.index')" subtitle="Lomba berstatus Draf tidak tampil di halaman publik.">
         <x-slot:actions><x-button :href="route('admin.lomba.create')" icon="plus">Tambah Lomba</x-button></x-slot:actions>
     </x-page-header>
 

@@ -8,6 +8,8 @@ use App\Models\BidangLomba;
 use App\Models\Lomba;
 use App\Models\Pendaftaran;
 use App\Models\User;
+use Database\Seeders\AgendaSeeder;
+use Database\Seeders\BidangLombaSeeder;
 
 it('menyetujui permintaan akun dengan menetapkan peran dan mencatat log', function () {
     $admin = buatPengguna(Peran::Admin);
@@ -112,4 +114,59 @@ it('mencegah penghapusan lomba yang sudah memiliki pendaftaran', function () {
 
     $this->actingAs(buatPengguna(Peran::Admin))->delete(route('admin.lomba.destroy', $p->lomba))->assertSessionHasErrors('lomba');
     expect(Lomba::count())->toBe(1);
+});
+
+it('menyusun nama lomba dari bidang dan kategori resmi', function () {
+    $admin = buatPengguna(Peran::Admin);
+    $bidang = BidangLomba::factory()->create(['nama' => 'KMIPN', 'slug' => 'kmipn']);
+    $data = ['bidang_id' => $bidang->id, 'kategori' => 'Hackathon', 'nama' => 'Nama Sembarang', 'tahun' => 2026, 'deskripsi' => 'Desk', 'status' => 'draf'];
+
+    $this->actingAs($admin)->post(route('admin.lomba.store'), $data)->assertSessionHasNoErrors();
+    expect(Lomba::sole())->nama->toBe('KMIPN Hackathon')->kategori->toBe('Hackathon');
+
+    $this->actingAs($admin)->put(route('admin.lomba.update', Lomba::sole()), [...$data, 'kategori' => 'E-Government'])->assertSessionHasNoErrors();
+    expect(Lomba::sole()->nama)->toBe('KMIPN E-Government');
+});
+
+it('menolak kategori lomba yang kosong atau milik bidang lain', function (?string $kategori) {
+    $bidang = BidangLomba::factory()->create(['nama' => 'KMIPN', 'slug' => 'kmipn']);
+
+    $this->actingAs(buatPengguna(Peran::Admin))
+        ->post(route('admin.lomba.store'), ['bidang_id' => $bidang->id, 'kategori' => $kategori, 'nama' => 'X', 'tahun' => 2026, 'deskripsi' => 'Desk', 'status' => 'draf'])
+        ->assertSessionHasErrors('kategori');
+
+    expect(Lomba::count())->toBe(0);
+})->with([null, 'Kota Cerdas']);
+
+it('mempertahankan nama lomba lama selama kategorinya tidak diganti', function () {
+    $bidang = BidangLomba::factory()->create(['nama' => 'KMIPN', 'slug' => 'kmipn']);
+    $lomba = Lomba::factory()->for($bidang, 'bidang')->create(['nama' => 'Lomba Lama', 'kategori' => 'Lomba Lama']);
+
+    $this->actingAs(buatPengguna(Peran::Admin))
+        ->put(route('admin.lomba.update', $lomba), ['bidang_id' => $bidang->id, 'kategori' => 'Lomba Lama', 'tahun' => $lomba->tahun, 'deskripsi' => 'Baru', 'status' => 'dibuka'])
+        ->assertSessionHasNoErrors();
+
+    expect($lomba->fresh())->nama->toBe('Lomba Lama')->deskripsi->toBe('Baru');
+});
+
+it('menampilkan lomba, agenda, dan dosen pembina di bidangnya', function () {
+    $this->seed([BidangLombaSeeder::class, AgendaSeeder::class]);
+    $lomba = Lomba::factory()->for(BidangLomba::firstWhere('slug', 'kmipn'), 'bidang')->create(['nama' => 'KMIPN Hackathon']);
+    $this->actingAs(buatPengguna(Peran::Admin));
+
+    $this->get(route('admin.bidang.index'))->assertOk()
+        ->assertSee(['KMIPN Hackathon', 'Sosialisasi Gemastik dan KMIPN', 'Irianti', 'Agenda untuk semua bidang']);
+    $this->get(route('admin.lomba.show', $lomba))->assertOk()
+        ->assertSee(['Sosialisasi Gemastik dan KMIPN', 'Bantuan Kompetisi', 'Irianti'])
+        ->assertDontSee('Liga Mawapres');
+});
+
+it('mempertahankan slug bidang saat namanya diganti', function () {
+    $bidang = BidangLomba::factory()->create(['nama' => 'Olivia', 'slug' => 'olivia']);
+
+    $this->actingAs(buatPengguna(Peran::Admin))
+        ->put(route('admin.bidang.update', $bidang), ['nama' => 'OLIVIA XI', 'warna' => '#CF7DFF', 'urutan' => 1])
+        ->assertSessionHasNoErrors();
+
+    expect($bidang->fresh())->nama->toBe('OLIVIA XI')->slug->toBe('olivia');
 });
