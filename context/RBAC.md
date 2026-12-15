@@ -99,6 +99,7 @@ Setiap route di area terautentikasi diuji dengan tabel berikut (contoh, lengkapi
 | `/mahasiswa/tim` | 302 login | 200 | 403 | 403 | 403 |
 | `/dosen/tim` | 302 login | 403 | 200 | 403 | 403 |
 | `/admin/lomba` | 302 login | 403 | 403 | 200 | 200 |
+| `/admin/agenda` | 302 login | 403 | 403 | 200 | 200 |
 | `/admin/log` | 302 login | 403 | 403 | 200 | 200 |
 | `/admin/pengaturan` | 302 login | 403 | 403 | 403 | 200 |
 

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Services\BidangLombaService;
+use App\Services\KalenderService;
 use App\Services\LombaService;
 use App\Services\PengumumanService;
 use App\Services\PrestasiService;
@@ -13,11 +14,12 @@ use Illuminate\View\View;
 
 class BerandaController extends Controller
 {
-    public function __invoke(BidangLombaService $bidang, LombaService $lomba, PengumumanService $pengumuman, PrestasiService $prestasi): View
+    public function __invoke(BidangLombaService $bidang, LombaService $lomba, KalenderService $kalender, PengumumanService $pengumuman, PrestasiService $prestasi): View
     {
         return view('publik.beranda', [
             'bidang' => $bidang->semuaDenganJumlahLomba(),
-            'tenggat' => $lomba->tenggatTerdekat((int) config('aksara.beranda.jumlah_tenggat')),
+            'tenggatPertama' => $lomba->tenggatTerdekat(1)->first(),
+            'timeline' => $kalender->duaBelasBulan(),
             'pengumuman' => $pengumuman->terbaru((int) config('aksara.beranda.jumlah_pengumuman')),
             'prestasi' => $prestasi->terbaru((int) config('aksara.beranda.jumlah_prestasi')),
             'ringkasanPrestasi' => $prestasi->ringkasan(),

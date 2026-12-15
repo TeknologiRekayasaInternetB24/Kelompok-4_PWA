@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Lomba;
+use App\Models\BidangLomba;
 use App\Models\Prestasi;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -17,7 +17,8 @@ class PrestasiFactory extends Factory
     public function definition(): array
     {
         return [
-            'lomba_id' => Lomba::factory(),
+            'bidang_id' => BidangLomba::factory(),
+            'kategori' => fake()->words(2, true),
             'judul_karya' => fake()->sentence(4),
             'peringkat' => fake()->randomElement(['Juara 1', 'Juara 2', 'Juara 3', 'Medali Emas', 'Finalis']),
             'tahun' => (int) now()->format('Y'),

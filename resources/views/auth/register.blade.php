@@ -1,6 +1,6 @@
-<x-layouts.auth title="Minta Akun">
-    <h1 class="text-center text-2xl lg:text-[28px]">Permintaan Akun</h1>
-    <p class="mt-1 mb-6 text-center text-sm text-muted">Akun akan aktif setelah diverifikasi admin AKSARA.</p>
+<x-layouts.auth title="Buat Akun">
+    <h1 class="text-center text-2xl lg:text-[28px]">Buat Akun</h1>
+    <p class="mt-1 mb-6 text-center text-sm text-muted">Akun dapat digunakan setelah disetujui admin AKSARA.</p>
 
     <x-alert />
 
@@ -35,11 +35,11 @@
 
             <x-input label="Password" name="password" type="password" required autocomplete="new-password" hint="Minimal {{ config('aksara.keamanan.password_min') }} karakter." />
             <x-input label="Ulangi password" name="password_confirmation" type="password" required autocomplete="new-password" />
-            <x-button class="w-full" size="lg">Kirim Permintaan</x-button>
+            <x-button class="w-full" size="lg">Buat Akun</x-button>
         </form>
     @endif
 
     <p class="mt-6 text-center text-sm text-muted">
-        Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-brand hover:underline">Masuk</a>
+        Sudah memiliki akun? <a href="{{ route('login') }}" class="font-semibold text-brand hover:underline">Masuk</a>
     </p>
 </x-layouts.auth>

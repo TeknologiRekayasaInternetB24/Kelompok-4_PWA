@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Agenda;
 use App\Models\BidangLomba;
 use App\Models\Bimbingan;
 use App\Models\Draf;
@@ -22,6 +23,8 @@ it('menjalankan seluruh seeder demo dengan bersih', function () {
         ->and(Pendaftaran::count())->toBe(4)
         ->and(Lomba::count())->toBeGreaterThanOrEqual(12)
         ->and(Draf::count())->toBeGreaterThan(0);
+
+    Lomba::with('bidang')->get()->each(fn (Lomba $l) => expect($l->kategori)->toBeIn($l->bidang->kategoriSah()));
 });
 
 it('merender seluruh halaman publik dengan data demo', function () {
@@ -72,6 +75,7 @@ it('merender seluruh halaman admin demo', function (string $email) {
     foreach ([
         route('admin.dashboard'), route('admin.bidang.index'), route('admin.bidang.create'), route('admin.bidang.edit', BidangLomba::first()),
         route('admin.lomba.index'), route('admin.lomba.create'), route('admin.lomba.show', $lomba), route('admin.lomba.edit', $lomba),
+        route('admin.agenda.index'), route('admin.agenda.index', ['tahun' => 2027]), route('admin.agenda.create'), route('admin.agenda.edit', Agenda::first()),
         route('admin.pengumuman.index'), route('admin.pengumuman.create'), route('admin.pengumuman.edit', Pengumuman::first()),
         route('admin.pengguna.index'), route('admin.pengguna.index', ['status' => 'menunggu']), route('admin.pengguna.edit', $mahasiswa),
         route('admin.pendaftaran.index'), route('admin.pendaftaran.show', Pendaftaran::first()),

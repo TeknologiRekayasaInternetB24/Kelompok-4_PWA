@@ -38,6 +38,6 @@ class RegisterController extends Controller
         );
 
         return redirect()->route('login')
-            ->with('success', 'Permintaan akun terkirim. Anda dapat login setelah admin AKSARA menyetujuinya.');
+            ->with('success', 'Akun berhasil dibuat. Anda dapat masuk setelah akun disetujui admin AKSARA.');
     }
 }

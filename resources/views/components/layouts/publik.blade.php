@@ -16,8 +16,8 @@
         $menu = [
             ['beranda', 'Beranda', $beranda.'#beranda', 'beranda'],
             ['tentang', 'Tentang Kami', $beranda.'#tentang', null],
-            ['lomba', 'Katalog', route('lomba.index'), 'lomba.*'],
-            ['timeline', 'Jadwal', route('kalender'), 'kalender'],
+            ['lomba', 'Katalog', $beranda.'#lomba', 'lomba.*'],
+            ['timeline', 'Jadwal', $beranda.'#timeline', 'kalender'],
             ['pengumuman', 'Pengumuman', $beranda.'#pengumuman', null],
         ];
         /** Mahasiswa & Dosen yang sudah masuk tetap melihat header portal di halaman publik (katalog, kalender). */
@@ -53,10 +53,10 @@
             <div class="flex items-center gap-2">
                 <x-tema-toggle />
                 @auth
-                    <span class="hidden sm:inline-flex"><x-tombol-pil :href="route('dashboard')" class="min-h-11 px-5 text-sm whitespace-nowrap">Dashboard</x-tombol-pil></span>
+                    <span class="hidden sm:inline-flex"><x-tombol-pil :href="route('dashboard')" class="min-h-11 px-5 text-sm whitespace-nowrap">Dasbor</x-tombol-pil></span>
                 @else
                     <a href="{{ route('login') }}" class="hidden min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted transition hover:text-text sm:inline-flex">Masuk</a>
-                    <span class="hidden sm:inline-flex"><x-tombol-pil :href="route('register')" class="min-h-11 px-5 text-sm whitespace-nowrap">Minta Akun</x-tombol-pil></span>
+                    <span class="hidden sm:inline-flex"><x-tombol-pil :href="route('register')" class="min-h-11 px-5 text-sm whitespace-nowrap">Buat Akun</x-tombol-pil></span>
                 @endauth
 
                 <button type="button" class="grid size-11 place-items-center rounded-full bg-primary text-white transition hover:bg-primary-hover lg:hidden" x-on:click="open = !open"
@@ -79,10 +79,10 @@
                 @endforeach
                 <li class="flex gap-2 border-t border-line pt-3">
                     @auth
-                        <x-tombol-pil :href="route('dashboard')" class="flex-1">Buka Dashboard</x-tombol-pil>
+                        <x-tombol-pil :href="route('dashboard')" class="flex-1">Buka Dasbor</x-tombol-pil>
                     @else
                         <x-tombol-pil :href="route('login')" variant="garis" class="flex-1">Masuk</x-tombol-pil>
-                        <x-tombol-pil :href="route('register')" class="flex-1">Minta Akun</x-tombol-pil>
+                        <x-tombol-pil :href="route('register')" class="flex-1">Buat Akun</x-tombol-pil>
                     @endauth
                 </li>
             </ul>

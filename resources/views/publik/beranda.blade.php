@@ -1,21 +1,22 @@
 <x-layouts.publik overlay>
     @php
-        $totalLomba = $bidang->sum('lomba_publik_count');
-        $tenggatPertama = $tenggat->first();
         $jalurBidang = config('aksara.jalur_bidang');
         $kelompokJalur = $bidang->groupBy(fn ($b) => config("aksara.maskot.{$b->slug}.jalur", 'pendaftaran'));
 
+        /** Perincian lebih dari dua unsur memakai koma sebelum "dan" (EYD). */
+        $rangkai = fn ($unsur) => $unsur->join(', ', $unsur->count() > 2 ? ', dan ' : ' dan ');
+
         /** Kalimat Aksa saat disentuh; semua angka diambil dari data dan konfigurasi. */
         $sapaanAksa = array_values(array_filter([
-            'Hai! Aku Aksa. Ketuk aku lagi, ada tips buat kamu.',
-            $bidang->isNotEmpty() ? "Ada {$bidang->count()} bidang lomba. Geser ke bawah, pilih yang paling cocok." : null,
-            'Belum punya tim? Bentuk sendiri di portal, '.config('aksara.tim.min_anggota').' sampai '.config('aksara.tim.max_anggota').' orang.',
-            $tenggatPertama ? "Tenggat terdekat: {$tenggatPertama->nama_tahap}. Jangan sampai kelewatan!" : null,
-            'Berkas maksimal '.(config('aksara.berkas.maks_kb') / 1024).' MB per file. Siapkan dari sekarang, ya.',
+            'Halo, saya Aksa, maskot AKSARA. Klik gambar ini untuk membaca informasi lomba.',
+            $bidang->isNotEmpty() ? "Ada {$bidang->count()} bidang lomba. Penjelasannya tersedia di bagian Bidang Lomba." : null,
+            'Anda dapat membentuk tim di portal ini. Satu tim terdiri atas '.config('aksara.tim.min_anggota').' sampai '.config('aksara.tim.max_anggota').' orang.',
+            $tenggatPertama ? "Tenggat terdekat: {$tenggatPertama->nama_tahap}. Tanggalnya tersedia di bagian Jadwal." : null,
+            'Ukuran berkas yang diunggah maksimal '.(config('aksara.berkas.maks_kb') / 1024).' MB per berkas.',
         ]));
         $sapaanTema = [
-            'dark' => 'Gelap, ya? Tenang, lampu ideku tetap menyala.',
-            'light' => 'Terang lagi! Yuk, lanjut keliling.',
+            'dark' => 'Tampilan gelap sudah aktif.',
+            'light' => 'Tampilan terang sudah aktif.',
         ];
     @endphp
 
@@ -31,20 +32,20 @@
                     <span class="stabilo mt-2">calon juara!</span>
                 </h1>
                 <p class="mt-6 max-w-[38rem] text-[clamp(1.0625rem,0.98rem+0.4vw,1.3125rem)] leading-relaxed text-white">
-                    Semua lomba penalaran yang dinaungi Komunitas Penalaran AKSARA PENS ada di satu portal:
-                    info lomba, tim, berkas, sampai bimbingan dosen.
+                    AKSARA adalah portal lomba penalaran bagi mahasiswa PENS. Di sini Anda dapat mencari lomba,
+                    mendaftarkan tim, mengunggah berkas, dan mengikuti bimbingan dosen.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <x-tombol-pil href="#lomba">Pilih bidang lomba</x-tombol-pil>
                     @auth
-                        <x-tombol-pil :href="route('dashboard')" variant="garis-terang">Buka dashboard</x-tombol-pil>
+                        <x-tombol-pil :href="route('dashboard')" variant="garis-terang">Buka dasbor</x-tombol-pil>
                     @else
-                        <x-tombol-pil :href="route('register')" variant="garis-terang">Minta akun</x-tombol-pil>
+                        <x-tombol-pil :href="route('register')" variant="garis-terang">Buat akun</x-tombol-pil>
                     @endauth
                 </div>
 
                 {{-- Kesan pertama: teman maskot tiap bidang, tiap wajah membuka tab bidangnya. --}}
-                <div x-data class="mt-10 flex items-center gap-4">
+                <div x-data class="mt-10 flex flex-wrap items-center gap-x-4 gap-y-3">
                     <ul class="flex -space-x-3" aria-label="Maskot bidang lomba">
                         @foreach ($bidang as $b)
                             <li style="--lomba: {{ $b->warna }}">
@@ -55,39 +56,19 @@
                             </li>
                         @endforeach
                     </ul>
-                    <p class="text-sm leading-snug text-white"><span class="font-extrabold">{{ $bidang->count() }} teman maskot</span><br>siap menemanimu di tiap bidang.</p>
+                    <p class="text-sm leading-snug text-white"><span class="font-extrabold">{{ $bidang->count() }} bidang lomba</span><br>Klik gambar untuk melihat penjelasannya.</p>
                 </div>
             </div>
 
             <div x-data="aksa(@js($sapaanAksa), @js($sapaanTema))" class="relative mx-auto w-full max-w-[min(72vw,300px)] pt-16 sm:max-w-[360px] lg:max-w-[min(36vw,520px)] lg:pt-10">
                 <p aria-live="polite" x-text="teks"
                     class="animate-sapa absolute top-0 left-0 z-10 max-w-[230px] rounded-[18px] rounded-bl-[4px] border-2 border-ink bg-white px-4 py-3 text-sm leading-snug font-semibold text-ink sm:-left-6 lg:top-0 lg:-left-14 lg:max-w-[260px] lg:text-[16px]">{{ $sapaanAksa[0] }}</p>
-                <button type="button" x-on:click="sentuh()" aria-label="Sapa Aksa: tampilkan tips berikutnya"
-                    class="block w-full rounded-[40px] transition active:scale-[0.98]">
-                    <x-aksa menyambut x-ref="svg" class="w-full" aria-hidden="true" />
+                {{-- Lapisan Aksa 3D, mati selama AKSARA_HERO_SCENE kosong. --}}
+                <x-hero-3d class="peer inset-x-0 top-16 bottom-0 lg:top-10" />
+                <button type="button" x-on:click="sentuh()" aria-label="Tampilkan informasi berikutnya dari Aksa"
+                    class="block w-full rounded-[40px] transition active:scale-[0.98] peer-data-[status=siap]:[&>svg]:opacity-0">
+                    <x-aksa menyambut x-ref="svg" class="w-full transition-opacity duration-500" aria-hidden="true" />
                 </button>
-            </div>
-        </div>
-
-        {{-- Indeks bidang: angka dari jumlah lomba publik per bidang di basis data. --}}
-        <div x-data class="border-t border-white/20">
-            <div class="container-lebar flex flex-col gap-3 py-5 lg:flex-row lg:items-center lg:gap-8">
-                <p class="shrink-0 text-sm text-white">
-                    <span class="text-xl font-extrabold tabular-nums">{{ $bidang->count() }}</span> bidang,
-                    <span class="text-xl font-extrabold tabular-nums">{{ $totalLomba }}</span> lomba dibuka
-                </p>
-                <ul class="-mx-[clamp(1rem,4vw,4rem)] flex gap-2 overflow-x-auto px-[clamp(1rem,4vw,4rem)] pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
-                    @foreach ($bidang as $b)
-                        <li style="--lomba: {{ $b->warna }}" class="shrink-0">
-                            <a href="#lomba" x-on:click="$dispatch('pilih-bidang', {{ $loop->index }})"
-                                class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition hover:border-white hover:bg-white/20">
-                                <span class="size-2.5 rounded-full bg-[color:var(--lomba)] ring-2 ring-white/70" aria-hidden="true"></span>
-                                {{ $b->nama }}
-                                <span class="tabular-nums">{{ $b->lomba_publik_count }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
             </div>
         </div>
     </section>
@@ -99,36 +80,36 @@
     <section id="tentang" data-spy="tentang" class="grid lg:grid-cols-2">
         <div class="tepi-kiri bg-surface py-16 pr-[clamp(1rem,4vw,4rem)] lg:py-28 lg:pr-16 dark:bg-base">
             <p class="halte">Mengenal AKSARA</p>
-            <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">Tidak ada lagi info <span class="stabilo">tercecer.</span></h2>
+            <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">Informasi lomba kini ada di <span class="stabilo">satu tempat</span></h2>
             <p class="mt-6 max-w-xl text-[17px] leading-relaxed text-text/85 lg:text-lg">
-                Komunitas Penalaran AKSARA PENS mewadahi mahasiswa yang ingin berprestasi di lomba penalaran nasional.
-                Dulu infonya tersebar di WhatsApp dan Instagram, pendaftarannya manual, dan bimbingan tidak tercatat.
+                Komunitas Penalaran AKSARA PENS mendampingi mahasiswa yang mengikuti lomba penalaran tingkat nasional.
+                Portal ini dibuat agar mahasiswa dapat melihat informasi lomba, mendaftar, dan mengikuti bimbingan di satu tempat.
             </p>
 
-            <p class="mt-10 text-sm font-bold text-muted">Dulu begini:</p>
+            <p class="mt-10 text-sm font-bold text-muted">Masalah yang sering terjadi sebelum ada portal:</p>
             <ul class="mt-4 flex flex-wrap gap-3" aria-label="Masalah sebelum ada portal">
                 @foreach ([
-                    ['chat', 'Info lomba di 12 grup WA', '-rotate-2'],
-                    ['megaphone', 'Poster tenggelam di feed IG', 'rotate-1'],
-                    ['document', 'Berkas_final_v3_revisi.pdf', 'rotate-2'],
-                    ['clock', 'Lupa tenggat proposal', '-rotate-1'],
+                    ['chat', 'Informasi lomba terpisah di banyak grup WhatsApp', '-rotate-2'],
+                    ['megaphone', 'Poster lomba di Instagram sulit dicari kembali', 'rotate-1'],
+                    ['document', 'Versi berkas sering tertukar', 'rotate-2'],
+                    ['clock', 'Mahasiswa lupa batas waktu proposal', '-rotate-1'],
                 ] as [$icon, $teks, $miring])
                     <li class="{{ $miring }} flex items-center gap-2.5 rounded-[14px] border border-line bg-base px-3.5 py-2.5 dark:bg-surface">
                         <x-icon :name="$icon" class="size-5 shrink-0 text-danger" />
-                        <span class="text-sm font-medium text-muted line-through decoration-danger decoration-2">{{ $teks }}</span>
+                        <span class="text-sm font-medium text-muted">{{ $teks }}</span>
                     </li>
                 @endforeach
             </ul>
         </div>
 
         <div class="tepi-kanan bg-ink py-16 text-white dark:bg-surface-raised pl-[clamp(1rem,4vw,4rem)] lg:py-28 lg:pl-16">
-            <h3 class="text-[clamp(1.5rem,1.1rem+1.4vw,2.25rem)] font-extrabold text-white">Sekarang, semuanya di satu portal</h3>
+            <h3 class="text-[clamp(1.5rem,1.1rem+1.4vw,2.25rem)] font-extrabold text-white">Yang tersedia di portal ini</h3>
             <dl class="mt-8 divide-y divide-white/20 border-y border-white/20">
                 @foreach ([
-                    ['trophy', 'Informasi lomba', 'Katalog, syarat, dan timeline resmi tiap bidang.'],
-                    ['users', 'Tim dan pendaftaran', 'Bentuk tim, unggah berkas, lalu pantau verifikasinya.'],
-                    ['academic', 'Pembinaan dosen', 'Draf berversi dan umpan balik yang tercatat.'],
-                    ['shield', 'Akses sesuai peran', 'Mahasiswa, dosen, dan admin hanya melihat yang perlu.'],
+                    ['trophy', 'Informasi lomba', 'Lihat lomba yang dibuka, persyaratan, dan jadwalnya.'],
+                    ['users', 'Tim dan pendaftaran', 'Bentuk tim, daftarkan tim ke lomba, unggah berkas, lalu lihat statusnya.'],
+                    ['academic', 'Bimbingan dosen', 'Kirim draf dan baca catatan perbaikan dari dosen pembina.'],
+                    ['shield', 'Halaman sesuai peran', 'Mahasiswa, dosen, dan admin memiliki halaman masing-masing.'],
                 ] as [$icon, $judul, $isi])
                     <div class="flex items-start gap-5 py-6">
                         <span class="grid size-12 shrink-0 place-items-center rounded-[14px] bg-aksara text-ink"><x-icon :name="$icon" class="size-6" /></span>
@@ -153,9 +134,9 @@
             <div class="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-end">
                 <div>
                     <p class="halte">Bidang lomba</p>
-                    <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">{{ $bidang->count() }} bidang, satu tujuan: podium</h2>
+                    <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">{{ $bidang->count() }} bidang lomba yang dapat Anda ikuti</h2>
                 </div>
-                <p class="text-lg text-text/85 lg:pb-2">Setiap bidang yang dinaungi AKSARA punya teman maskot dan alur ikut sendiri. Pilih bidangnya untuk melihat jalurnya.</p>
+                <p class="text-lg text-text/85 lg:pb-2">Klik nama bidang untuk melihat penjelasan, cara ikut, dan lomba yang sedang dibuka.</p>
             </div>
 
             @if ($bidang->isEmpty())
@@ -213,8 +194,8 @@
                                     'right-[104%] rounded-br-[4px]' => $maskotKanan,
                                     'left-[104%] rounded-bl-[4px]' => ! $maskotKanan,
                                 ])>
-                                    <span class="block text-[16px] font-extrabold">Hai, aku <span class="text-brand-deep">{{ $maskot['nama'] }}</span>!</span>
-                                    <span class="block text-xs font-bold text-ink/70">{{ $maskot['peran'] }}</span>
+                                    <span class="block text-[16px] font-extrabold">Halo, saya <span class="text-brand-deep">{{ $maskot['nama'] }}</span>!</span>
+                                    <span class="block text-xs font-bold text-ink/70">Maskot bidang {{ $b->nama }}</span>
                                     @isset($maskot['sapaan'])
                                         <span class="mt-1.5 block font-semibold">{{ $maskot['sapaan'] }}</span>
                                     @endisset
@@ -224,7 +205,7 @@
 
                         <article class="rounded-[28px] border-2 border-ink/10 bg-surface p-6 sm:p-9 lg:p-11 dark:border-white/10">
                             <div class="flex flex-wrap items-center justify-between gap-3">
-                                <p class="text-sm font-bold text-lomba">Bidang {{ $i + 1 }} dari {{ $bidang->count() }} · bersama {{ $maskot['nama'] }}</p>
+                                <p class="text-sm font-bold text-lomba">Bidang {{ $i + 1 }} dari {{ $bidang->count() }}</p>
                                 <span class="rounded-full bg-[color-mix(in_oklab,var(--lomba)_65%,white)] px-3 py-1 text-xs font-bold text-ink">{{ $b->lomba_publik_count }} lomba dibuka</span>
                             </div>
                             <h3 class="mt-2 text-[clamp(2rem,1.4rem+2vw,3.25rem)] leading-tight font-extrabold tracking-[-0.02em]">{{ $b->nama }}</h3>
@@ -233,7 +214,7 @@
                             <div class="mt-6 flex items-start gap-4 rounded-[18px] bg-[color:var(--lomba)]/15 p-4 sm:p-5">
                                 <span class="grid size-11 shrink-0 place-items-center rounded-full bg-[color:var(--lomba)] text-ink"><x-icon :name="$jalur['ikon']" class="size-5" /></span>
                                 <span>
-                                    <span class="block font-bold">Jalur: {{ $jalur['label'] }}</span>
+                                    <span class="block font-bold">Cara ikut: {{ $jalur['label'] }}</span>
                                     <span class="text-text/85">{{ $jalur['keterangan'] }}</span>
                                     @isset($maskot['catatan_jalur'])
                                         <span class="mt-2 flex items-start gap-1.5 text-sm font-bold text-lomba">
@@ -244,10 +225,22 @@
                                 </span>
                             </div>
 
+                            @if ($pembina = config("aksara.dosen_pembina.{$b->slug}"))
+                                <div class="mt-6">
+                                    <p class="font-bold">Dosen pembina</p>
+                                    <ul class="mt-2 flex flex-wrap gap-2">
+                                        @foreach ($pembina as $nama)
+                                            <li class="rounded-[10px] border border-line px-3 py-1.5 text-sm font-semibold">{{ $nama }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
                             <div class="mt-7 flex flex-wrap gap-3">
                                 <x-tombol-pil :href="route('lomba.index', ['bidang' => $b->slug])" variant="brand">Lihat lomba {{ $b->nama }}</x-tombol-pil>
+                                <x-tombol-pil :href="route('lomba.index')" variant="garis">Buka katalog lengkap</x-tombol-pil>
                                 @if ($tautan)
-                                    <x-tombol-pil :href="$tautan" variant="garis" target="_blank" rel="noopener noreferrer" icon="link">Website resmi</x-tombol-pil>
+                                    <x-tombol-pil :href="$tautan" variant="garis" target="_blank" rel="noopener noreferrer" icon="link">Situs web resmi</x-tombol-pil>
                                 @endif
                             </div>
                         </article>
@@ -264,17 +257,17 @@
     <section id="cara-ikut" class="container-lebar py-16 lg:py-28">
         <div class="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-end">
             <div>
-                <p class="halte">Cara ikut</p>
-                <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">Dari akun sampai jalur bidangmu</h2>
+                <p class="halte">Panduan</p>
+                <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">Cara mendaftar lomba</h2>
             </div>
-            <p class="text-lg text-text/85 lg:pb-2">Mulainya sama untuk semua. Setelah memilih bidang, ikuti alur khusus bidang tersebut.</p>
+            <p class="text-lg text-text/85 lg:pb-2">Buat akun terlebih dahulu, pilih lomba yang ingin diikuti, lalu daftarkan tim Anda.</p>
         </div>
 
         <ol class="mt-12 grid gap-4 lg:grid-cols-[1fr_1fr_1.45fr]">
             @foreach ([
-                ['Minta akun', 'Daftar dengan NRP dan email kampus, lalu tunggu admin AKSARA memverifikasi akunmu.'],
-                ['Pilih bidang lomba', 'Jelajahi bidang di atas, lalu cek syarat dan tenggat tiap lombanya.'],
-                ['Ikuti jalur bidangmu', 'Tiap bidang punya alur sendiri:'],
+                ['Buat akun', 'Isi formulir dengan NRP dan email kampus. Akun dapat digunakan setelah disetujui admin.'],
+                ['Pilih lomba', 'Buka halaman lomba, lalu baca persyaratan dan batas waktu pendaftarannya.'],
+                ['Daftarkan tim Anda', 'Cara mendaftar berbeda untuk setiap bidang:'],
             ] as $n => [$judul, $isi])
                 <li data-muncul style="transition-delay: {{ $n * 100 }}ms"
                     @class(['rounded-[28px] p-6 sm:p-8 lg:p-10', 'border-2 border-ink/10 bg-surface dark:border-white/10' => $n < 2, 'bg-panggung' => $n === 2])>
@@ -289,7 +282,7 @@
                                     <x-icon :name="$jalurBidang[$kunciJalur]['ikon']" class="mt-0.5 size-5 shrink-0 text-aksara" />
                                     <span>
                                         <span class="block font-bold">{{ $jalurBidang[$kunciJalur]['label'] }}</span>
-                                        {{ $daftarBidang->pluck('nama')->join(', ', ' dan ') }}
+                                        {{ $rangkai($daftarBidang->pluck('nama')) }}
                                     </span>
                                 </li>
                             @endforeach
@@ -301,51 +294,57 @@
 
         <div class="mt-10">
             @guest
-                <x-tombol-pil :href="route('register')" variant="brand" icon="arrow-right">Mulai dari langkah 1: minta akun</x-tombol-pil>
+                <x-tombol-pil :href="route('register')" variant="brand" icon="arrow-right">Buat akun sekarang</x-tombol-pil>
             @else
                 <x-tombol-pil href="#lomba" variant="brand">Pilih bidang lomba</x-tombol-pil>
             @endguest
         </div>
     </section>
 
-    {{-- 5. Tenggat terdekat: blok biru panggung kedua, kartu tanggal bisa digeser di HP. --}}
-    <section id="timeline" data-spy="timeline" class="bg-panggung">
+    {{--
+        5. @fitur Timeline lomba setahun: rel 12 bulan (titik = agenda, warna = bidang) menggeser deret kartu bulan.
+        Kalender 12 bulan lengkap ada di halaman kalender.
+    --}}
+    <section id="timeline" data-spy="timeline" x-data class="bg-panggung" aria-labelledby="judul-timeline">
         <div class="container-lebar py-16 lg:py-24">
-            <div class="flex flex-wrap items-end justify-between gap-6">
-                <div class="max-w-2xl">
-                    <p class="halte">Jangan sampai lewat</p>
-                    <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05] text-white">Tenggat terdekat</h2>
-                    <p class="mt-3 text-lg text-white">Tahap yang perlu disiapkan dalam waktu dekat, diurutkan dari yang paling dulu.</p>
-                </div>
-                <x-tombol-pil :href="route('kalender')" variant="sorot" icon="calendar">Buka kalender lengkap</x-tombol-pil>
-            </div>
+            <x-judul-seksi id="judul-timeline" terang penanda="Tanggal penting" judul="Jadwal lomba 12 bulan ke depan"
+                deskripsi="Klik nama bulan untuk melihat kegiatan dan batas waktu lomba pada bulan tersebut.">
+                <x-slot:aksi>
+                    <x-tombol-pil :href="route('kalender')" variant="sorot" icon="calendar">Buka kalender lengkap</x-tombol-pil>
+                </x-slot:aksi>
+            </x-judul-seksi>
 
-            @if ($tenggat->isEmpty())
-                <div class="mt-10 rounded-[28px] bg-surface p-2 text-text">
-                    <x-empty-state class="border-0" icon="calendar" title="Belum ada tenggat terdekat" message="Tahap lomba yang dijadwalkan admin akan muncul di sini. Sementara itu, cek kalender untuk tahap yang sudah lewat." />
-                </div>
-            @else
-                <ol class="-mx-[clamp(1rem,4vw,4rem)] mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[clamp(1rem,4vw,4rem)] pb-3 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">
-                    @foreach ($tenggat as $t)
-                        <li style="--lomba: {{ $t->lomba->bidang->warna }}" class="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-auto">
-                            <a href="{{ route('lomba.show', $t->lomba) }}"
-                                class="flex h-full flex-col gap-4 rounded-[24px] bg-surface p-5 text-text transition duration-300 ease-[var(--ease-lembut)] hover:-translate-y-1.5">
-                                <span class="flex items-end justify-between gap-3">
-                                    <span class="flex flex-col items-center rounded-[14px] bg-[color-mix(in_oklab,var(--lomba)_65%,white)] px-3 py-2 text-ink">
-                                        <span class="text-3xl leading-none font-extrabold tabular-nums">{{ $t->mulai->format('d') }}</span>
-                                        <span class="text-xs font-bold">{{ $t->mulai->translatedFormat('M Y') }}</span>
-                                    </span>
-                                    <span class="text-xs font-bold text-lomba">{{ $t->mulai->isToday() ? 'Hari ini' : $t->mulai->diffForHumans() }}</span>
-                                </span>
-                                <span class="min-w-0">
-                                    <span class="block font-bold lg:line-clamp-2">{{ $t->lomba->nama }}</span>
-                                    <span class="mt-1 block text-sm text-muted">{{ $t->nama_tahap }}</span>
-                                </span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ol>
+            <ol class="mt-10 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-12">
+                @foreach ($timeline as ['bulan' => $bulan, 'acara' => $acara, 'kegiatan' => $kegiatan])
+                    <li>
+                        <button type="button" aria-label="{{ $bulan->translatedFormat('F Y') }}, {{ $acara->count() + $kegiatan->count() }} kegiatan"
+                            x-on:click="$refs.deret.scrollTo({ left: $refs.deret.children[{{ $loop->index }}].offsetLeft - $refs.deret.firstElementChild.offsetLeft, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })"
+                            @class([
+                                'flex min-h-16 w-full flex-col items-center justify-center gap-1.5 rounded-[16px] text-white ring-1 transition hover:bg-white/25',
+                                'bg-white/20 ring-2 ring-white' => $loop->first,
+                                'bg-white/10 ring-white/25' => ! $loop->first,
+                            ])>
+                            <span class="text-sm font-bold">{{ $bulan->translatedFormat('M') }}</span>
+                            <span class="flex h-2.5 items-center gap-1" aria-hidden="true">
+                                @forelse ($acara->map(fn ($t) => $t->lomba->bidang->warna)->concat($kegiatan->pluck('warna'))->take(4) as $warna)
+                                    <span class="size-2.5 rounded-full ring-1 ring-white" style="background-color: {{ $warna }}"></span>
+                                @empty
+                                    <span class="h-0.5 w-4 rounded-full bg-white/50"></span>
+                                @endforelse
+                            </span>
+                        </button>
+                    </li>
+                @endforeach
+            </ol>
+
+            @if ($tenggatPertama)
+                <p class="mt-5 text-white">
+                    <span class="font-bold">Batas waktu terdekat, {{ $tenggatPertama->mulai->isToday() ? 'hari ini' : $tenggatPertama->mulai->diffForHumans() }}:</span>
+                    <a href="{{ route('lomba.show', $tenggatPertama->lomba) }}" class="underline underline-offset-4 hover:no-underline">{{ $tenggatPertama->nama_tahap }}, {{ $tenggatPertama->lomba->nama }}</a>
+                </p>
             @endif
+
+            <x-timeline-bulan class="mt-6" :timeline="$timeline" />
         </div>
     </section>
 
@@ -353,14 +352,14 @@
     <section id="prestasi" class="container-lebar py-16 lg:py-28">
         <div class="flex flex-wrap items-end justify-between gap-6">
             <div class="max-w-2xl">
-                <p class="halte">Panggung juara</p>
-                <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">Mereka sudah naik podium</h2>
-                <p class="mt-3 text-lg text-text/85">Prestasi mahasiswa PENS di lomba penalaran nasional. Giliranmu berikutnya.</p>
+                <p class="halte">Prestasi</p>
+                <h2 class="text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-[1.05]">Capaian mahasiswa PENS</h2>
+                <p class="mt-3 text-lg text-text/85">Mahasiswa PENS yang meraih juara pada bidang lomba di atas.</p>
             </div>
 
             @if ($ringkasanPrestasi['total'] > 0)
                 <dl class="grid grid-cols-3 divide-x divide-line rounded-[20px] border border-line bg-surface text-center">
-                    @foreach ([['total', 'Prestasi'], ['tahun_ini', 'Tahun ini'], ['lomba', 'Lomba']] as [$kunci, $label])
+                    @foreach ([['total', 'Prestasi'], ['tahun_ini', 'Tahun ini'], ['bidang', 'Bidang']] as [$kunci, $label])
                         <div class="flex flex-col-reverse px-5 py-3 lg:px-7">
                             <dt class="text-xs font-semibold text-muted">{{ $label }}</dt>
                             <dd class="text-2xl font-extrabold tabular-nums lg:text-4xl">{{ $ringkasanPrestasi[$kunci] }}</dd>
@@ -385,36 +384,11 @@
                         </div>
                     @endforeach
                 </div>
-                <h3 class="mt-8 text-2xl">Panggung juara sedang disiapkan</h3>
-                <p class="mt-2 max-w-md text-text/85">Belum ada prestasi yang diarsipkan. Setelah pengurus mencatat juara dari PENS, nama tim dan karyanya tampil di sini.</p>
+                <h3 class="mt-8 text-2xl">Belum ada data prestasi</h3>
+                <p class="mt-2 max-w-md text-text/85">Data mahasiswa yang meraih juara akan tampil di sini setelah ditambahkan oleh admin.</p>
             </div>
         @else
-            <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($prestasi as $item)
-                    @php $bidangJuara = $item->lomba->bidang; @endphp
-                    <li data-muncul style="--lomba: {{ $bidangJuara?->warna ?? '#536DFE' }}; transition-delay: {{ ($loop->index % 3) * 80 }}ms"
-                        class="group overflow-hidden rounded-[24px] border border-line bg-surface transition duration-300 ease-[var(--ease-lembut)] hover:-translate-y-1 hover:border-[color:var(--lomba)]">
-                        {{-- Area foto: sementara maskot bidang sampai foto juara tersedia. --}}
-                        <div class="relative grid aspect-[4/3] place-items-center overflow-hidden bg-[color:var(--lomba)]/25">
-                            <x-maskot :slug="$bidangJuara?->slug ?? 'aksa'" alt="" class="h-auto w-2/5 transition duration-500 ease-[var(--ease-lembut)] group-hover:scale-105" />
-                            <span class="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-aksara px-3 py-1 text-xs font-extrabold text-ink">
-                                <x-icon name="trophy" class="size-3.5" /> {{ $item->peringkat }}
-                            </span>
-                            <span class="absolute top-4 right-4 rounded-full bg-surface px-2.5 py-1 text-xs font-bold">{{ $item->tahun }}</span>
-                        </div>
-                        <div class="p-5">
-                            <p class="text-xs font-bold text-lomba">{{ $bidangJuara?->nama }}</p>
-                            <h3 class="mt-1 line-clamp-2 text-[16px] font-bold">{{ $item->lomba->nama }}</h3>
-                            @if ($item->judul_karya)
-                                <p class="mt-1 line-clamp-2 text-sm text-text/80">{{ $item->judul_karya }}</p>
-                            @endif
-                            @if ($item->tim)
-                                <p class="mt-3 flex items-center gap-1.5 text-xs text-muted"><x-icon name="users" class="size-3.5" /> {{ $item->tim->nama }}</p>
-                            @endif
-                        </div>
-                    </li>
-                @endforeach
-            </ul>
+            <x-galeri-juara class="mt-10" :prestasi="$prestasi" />
         @endif
     </section>
 
@@ -425,34 +399,20 @@
                 <span class="mb-4 inline-flex items-center gap-1.5 rounded-full border border-warning/50 bg-surface px-3 py-1 text-xs font-bold text-warning">
                     <x-icon name="clock" class="size-3.5" /> Segera hadir
                 </span>
-                <h2 class="text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[1.05]">Dana kompetisi untuk timmu</h2>
+                <h2 class="text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[1.05]">Bantuan dana lomba</h2>
                 <p class="mt-5 text-lg text-text/85">
-                    Biaya jangan jadi penghalang. AKSARA menyiapkan pengajuan dana kompetisi yang diseleksi secara terbuka,
-                    langsung dari dashboard tim yang sudah terdaftar di portal.
+                    Tim yang sudah mendaftar lomba di portal ini nantinya dapat mengajukan bantuan dana.
+                    Fitur ini masih disiapkan dan belum dapat digunakan.
                 </p>
-                <ul class="mt-6 space-y-3">
-                    @foreach ([
-                        ['users', 'Diajukan oleh tim yang terdaftar di lomba lewat portal AKSARA.'],
-                        ['clipboard', 'Pengajuan dipilah dan dinilai dengan kriteria yang diumumkan.'],
-                        ['shield', 'Setiap keputusan tercatat dan dapat ditelusuri.'],
-                    ] as [$icon, $teks])
-                        <li class="flex items-start gap-3">
-                            <x-icon :name="$icon" class="mt-0.5 size-5 shrink-0 text-brand" />
-                            <span class="text-text/85">{{ $teks }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-                <p class="mt-6 text-sm text-text/85">Syarat dan komponen yang dapat didanai akan diumumkan melalui
-                    <a href="#pengumuman" class="font-bold text-brand underline underline-offset-4">pengumuman</a>.</p>
+                <p class="mt-6 text-sm text-text/85">Syarat pengajuan akan diumumkan di bagian
+                    <a href="#pengumuman" class="font-bold text-brand underline underline-offset-4">Pengumuman</a>.</p>
             </div>
 
             <ol class="grid gap-3 sm:grid-cols-2">
                 @foreach ([
-                    ['Ajukan', 'Tim mengisi rincian anggaran dan dokumen pendukung.'],
-                    ['Pemilahan', 'Admin memeriksa kelengkapan berkas.'],
-                    ['Penilaian', 'Pengajuan dinilai dan diurutkan berdasarkan kriteria.'],
-                    ['Keputusan', 'Disetujui, disesuaikan, atau ditolak beserta alasannya.'],
-                    ['Pencairan', 'Dana disalurkan kepada tim terpilih.'],
+                    ['Ajukan', 'Tim mengisi rincian biaya dan mengunggah dokumen.'],
+                    ['Seleksi', 'Pengajuan diperiksa dan dinilai.'],
+                    ['Pencairan', 'Tim yang disetujui menerima dana.'],
                     ['Laporan', 'Tim melaporkan penggunaan dana dan hasil lomba.'],
                 ] as $n => [$tahap, $ket])
                     <li class="flex gap-4 rounded-[20px] bg-surface p-5">
@@ -477,7 +437,7 @@
     @endphp
     <section id="pengumuman" data-spy="pengumuman" x-data="pengumumanTerbuka" class="scroll-mt-20 bg-surface">
         <div class="container-lebar py-16 lg:py-24">
-            <p class="halte">Kabar komunitas</p>
+            <p class="halte">Informasi terbaru</p>
             <h2 class="text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[1.05]">Pengumuman</h2>
 
             @if ($sorotan)
@@ -540,7 +500,7 @@
                 <div class="mt-10 flex items-center gap-5 rounded-[28px] bg-base p-6">
                     <x-aksa class="w-20 shrink-0" aria-hidden="true" />
                     <p><span class="block font-bold">Belum ada pengumuman.</span>
-                        <span class="text-sm text-muted">Kabar dari pengurus AKSARA akan tampil di sini.</span></p>
+                        <span class="text-sm text-muted">Informasi dari pengurus AKSARA akan ditampilkan di sini.</span></p>
                 </div>
             @endif
         </div>
@@ -550,13 +510,13 @@
     @php
         $jenisWajib = collect(config('aksara.berkas.jenis'))->where('wajib', true)->pluck('label');
         $faq = [
-            ['Apa itu Komunitas Penalaran AKSARA?', 'AKSARA adalah komunitas penalaran di Politeknik Elektronika Negeri Surabaya yang mewadahi mahasiswa untuk berprestasi di lomba penalaran nasional. Portal ini menyatukan informasi lomba, pembentukan tim, pengumpulan berkas, dan bimbingan dosen.'],
-            ['Bagaimana cara mendapatkan akun?', 'Pilih "Minta Akun", isi data diri, lalu tunggu admin AKSARA memverifikasi permintaanmu. Setelah disetujui, kamu bisa masuk ke portal.'],
-            ['Apakah semua bidang lomba alurnya sama?', 'Tidak. PKM menggunakan tautan langsung ke website resmi penyelenggara. KMIPN, Olivia, Satria Data, dan Gemastik lebih banyak berupa pembinaan dan pengumpulan internal; khusus KMIPN, informasi dari dosen mitra disampaikan melalui website AKSARA. Pilmapres diawali dengan Liga Mawapres. Jenis jalur tiap bidang tertera di panel bidangnya.'],
-            ['Apa itu Liga Mawapres?', 'Liga Mawapres adalah kegiatan berbasis pengumpulan berkas untuk mahasiswa angkatan 2024 sampai 2026, untuk mengenali minat dan menjaring mahasiswa berprestasi menuju Pilmapres.'],
-            ['Apakah saya harus sudah punya tim?', 'Tidak. Kamu bisa membentuk tim sendiri di portal dan mengajak teman. Satu tim berisi '.config('aksara.tim.min_anggota').' sampai '.config('aksara.tim.max_anggota').' orang, termasuk ketua.'],
-            ['Berkas apa saja yang wajib diunggah?', 'Berkas wajib: '.$jenisWajib->join(', ', ' dan ').'. Berkas lain seperti surat pernyataan orisinalitas bersifat opsional.'],
-            ['Format dan ukuran berkas apa yang diterima?', 'Format '.strtoupper(collect(config('aksara.berkas.ekstensi'))->join(', ')).' dengan ukuran maksimal '.(config('aksara.berkas.maks_kb') / 1024).' MB per berkas.'],
+            ['Apa itu Komunitas Penalaran AKSARA?', 'AKSARA adalah komunitas penalaran di Politeknik Elektronika Negeri Surabaya yang mendampingi mahasiswa dalam mengikuti lomba penalaran tingkat nasional.'],
+            ['Bagaimana cara membuat akun?', 'Klik tombol "Buat akun", isi data diri, lalu tunggu persetujuan admin. Setelah disetujui, Anda dapat masuk ke portal.'],
+            ['Apakah cara mendaftar setiap bidang sama?', 'Tidak. Untuk PKM, Anda mendaftar di situs web resmi penyelenggara. Untuk KMIPN, Olivia, Satria Data, dan Gemastik, Anda mengikuti bimbingan dosen dan mengumpulkan berkas melalui portal AKSARA. Untuk Pilmapres, Anda mengikuti Liga Mawapres terlebih dahulu.'],
+            ['Apa itu Liga Mawapres?', 'Liga Mawapres adalah seleksi berkas untuk mencari calon peserta Pilmapres. Pesertanya adalah mahasiswa angkatan 2024 sampai dengan 2026.'],
+            ['Apakah saya harus sudah memiliki tim?', 'Tidak. Anda dapat membentuk tim di portal dan mengundang teman Anda. Satu tim terdiri atas '.config('aksara.tim.min_anggota').' sampai '.config('aksara.tim.max_anggota').' orang, termasuk ketua.'],
+            ['Berkas apa saja yang wajib diunggah?', 'Berkas yang wajib diunggah adalah '.$rangkai($jenisWajib).'. Berkas lain, seperti surat pernyataan orisinalitas, bersifat opsional.'],
+            ['Apa saja format dan batas ukuran berkas yang diterima?', 'Portal menerima berkas berformat '.strtoupper(collect(config('aksara.berkas.ekstensi'))->join(', ')).' dengan ukuran maksimal '.(config('aksara.berkas.maks_kb') / 1024).' MB per berkas.'],
         ];
     @endphp
     <section id="faq" class="container-lebar py-16 lg:py-28">
@@ -564,7 +524,7 @@
             <div class="lg:sticky lg:top-28 lg:self-start">
                 <p class="halte">Tanya jawab</p>
                 <h2 class="text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[1.05]">Pertanyaan yang sering diajukan</h2>
-                <p class="mt-3 text-text/85">Belum menemukan jawabannya? Pantau pengumuman terbaru atau hubungi pengurus AKSARA.</p>
+                <p class="mt-3 text-text/85">Belum menemukan jawaban yang Anda cari? Silakan lihat pengumuman terbaru atau hubungi pengurus AKSARA.</p>
                 <x-aksa class="aksa-mikir mt-8 hidden w-40 lg:block" aria-hidden="true" />
             </div>
 
@@ -593,18 +553,18 @@
                         :class="Arr::toCssClasses(['h-auto transition duration-300 ease-[var(--ease-pegas)] hover:-translate-y-3 hover:rotate-[-4deg]', 'aksa-ide relative z-10 w-24 sm:w-28 lg:w-40' => $slug === 'aksa', 'w-11 sm:w-16 lg:w-24' => $slug !== 'aksa'])" />
                 @endforeach
             </div>
-            <h2 class="sr-only">Siap jadi juara berikutnya?</h2>
+            <h2 class="sr-only">Siap menjadi juara berikutnya?</h2>
             <blockquote class="mx-auto max-w-3xl text-[clamp(1.375rem,1rem+1.6vw,2.5rem)] leading-relaxed italic">
                 <p>Burung hantu hinggap di dahan,<br>Lampu ide bersinar terang.</p>
                 <p class="mt-1 font-extrabold">Mimpi besar jangan ditahan,<br>Bersama <span class="stabilo not-italic">AKSARA</span> jadi pemenang.</p>
             </blockquote>
-            <p class="mx-auto mt-6 max-w-xl text-lg">Satu akun untuk lomba, tim, dan bimbingan dosen. Langkah pertamamu menuju podium dimulai di sini.</p>
+            <p class="mx-auto mt-6 max-w-xl text-lg">Buat akun untuk mendaftar lomba, membentuk tim, dan mengikuti bimbingan dosen.</p>
             <div class="mt-9 flex flex-wrap justify-center gap-3">
                 @auth
-                    <x-tombol-pil :href="route('dashboard')" variant="sorot">Buka dashboard</x-tombol-pil>
+                    <x-tombol-pil :href="route('dashboard')" variant="sorot">Buka dasbor</x-tombol-pil>
                 @else
-                    <x-tombol-pil :href="route('register')" variant="sorot">Minta akun</x-tombol-pil>
-                    <x-tombol-pil :href="route('login')" variant="garis-terang">Saya sudah punya akun</x-tombol-pil>
+                    <x-tombol-pil :href="route('register')" variant="sorot">Buat akun</x-tombol-pil>
+                    <x-tombol-pil :href="route('login')" variant="garis-terang">Saya sudah memiliki akun</x-tombol-pil>
                 @endauth
             </div>
         </div>

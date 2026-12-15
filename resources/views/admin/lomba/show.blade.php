@@ -78,6 +78,9 @@
                     <x-button icon="plus">Tambah Tahapan</x-button>
                 </form>
             </x-card>
+            <x-card title="Agenda dan pembinaan">
+                <x-kegiatan-bidang :kegiatan="$kegiatan->filter(fn ($k) => $k['bidang'] === [] || in_array($lomba->bidang->slug, $k['bidang'], true))" :pembina="config('aksara.dosen_pembina.'.$lomba->bidang->slug, [])" />
+            </x-card>
             <x-card title="Deskripsi">
                 <p class="prose-aksara line-clamp-[12] text-sm">{{ $lomba->deskripsi }}</p>
             </x-card>

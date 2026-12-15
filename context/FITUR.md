@@ -42,11 +42,14 @@ Bimbingan dan pendaftaran berjalan terpisah. Tim bisa mengajukan pendaftaran wal
 
 ### Beranda (`/`)
 
-Memuat perkenalan AKSARA, enam bidang lomba, cara ikut, tenggat terdekat, prestasi, info dana kompetisi, pengumuman, dan FAQ.
+Memuat perkenalan AKSARA, enam bidang lomba, cara ikut, timeline lomba setahun, Panggung Juara, info dana kompetisi, pengumuman, dan FAQ.
 
 - Setiap bidang menampilkan maskot, logo, dan jalur keikutsertaan. Datanya dari `config/aksara.php` bagian `maskot` dan `jalur_bidang`.
 - Jalur hanya keterangan di beranda dan tidak mengubah proses pendaftaran di portal.
-- **Kode:** `Publik\BerandaController`, `publik/beranda.blade.php`
+- Dosen pembina tiap bidang diisi di `config/aksara.php` bagian `dosen_pembina` dan tampil di panel bidangnya.
+- Menu Katalog dan Jadwal di header menuju bagian `#lomba` dan `#timeline`. Halaman lengkapnya dibuka lewat tombol di bagian itu.
+- Panggung Juara menampilkan foto atau video prestasi yang ditandai tampil, disaring per bidang. Prestasi tanpa media memakai maskot bidangnya.
+- **Kode:** `Publik\BerandaController`, `publik/beranda.blade.php`, `components/timeline-bulan`, `components/galeri-juara`, `resources/js/galeri-juara.js`
 - **Test:** `PublikTest.php`
 
 ### Katalog dan detail lomba (`/lomba`)
@@ -59,6 +62,7 @@ Memuat perkenalan AKSARA, enam bidang lomba, cara ikut, tenggat terdekat, presta
 
 ### Kalender (`/kalender`)
 
+- Agenda AKSARA di luar tahapan lomba (sosialisasi, Liga Mawapres, bantuan kompetisi) dikelola admin di `/admin/agenda`. Boleh bertanggal pasti atau hanya bulan. Yang belum punya keduanya hanya tampil di halaman admin. Bulan tanpa jadwal bertuliskan "Menyusul".
 - Menampilkan agenda terdekat, 12 kalender mini dalam setahun, dan daftar agenda bulan yang dipilih (`?bulan=2026-12`).
 - Tenggat ditandai pada tanggal mulainya saja. Tahapan biasa ditandai sepanjang rentangnya.
 - **Kode:** `Publik\KalenderController`, `KalenderService`, `publik/kalender.blade.php`
@@ -165,9 +169,11 @@ Umpan balik tidak bisa diubah atau dihapus siapa pun, termasuk Super Admin, supa
 | Halaman | Fungsi dan aturan | Kode |
 |---|---|---|
 | `/admin` | Statistik, akun dan pendaftaran yang menunggu, tenggat dekat | `DashboardService::admin()` |
-| `/admin/bidang` | CRUD bidang. Tidak bisa dihapus selama dipakai lomba atau tim | `BidangLombaService` |
-| `/admin/lomba` | CRUD lomba dan tahapannya. Lomba yang punya pendaftaran tidak bisa dihapus | `LombaService` |
+| `/admin/bidang` | CRUD bidang, beserta lomba, agenda AKSARA, dan dosen pembinanya. Tidak bisa dihapus selama dipakai lomba, tim, prestasi, atau agenda | `BidangLombaService` |
+| `/admin/agenda` | CRUD agenda AKSARA per bulan, ditampilkan bersama jadwal lomba. Agenda boleh bertanggal, hanya bulan, atau menyusul | `AgendaService` |
+| `/admin/lomba` | Dibuka lewat Bidang Lomba. CRUD lomba per bidang dan kategori resmi, beserta tahapannya. Lomba yang punya pendaftaran tidak bisa dihapus | `LombaService` |
 | `/admin/pengumuman` | CRUD, jadwal terbit, sematkan | `PengumumanService` |
+| `/admin/prestasi` | CRUD juara per bidang dan kategori resmi (`config/aksara.php` bagian `kategori_lomba`), dengan foto atau video. Ukuran diatur di `config/aksara.php` bagian `juara`, tetapi batas unggah PHP tetap berlaku | `PrestasiService` |
 | `/admin/pendaftaran` | Filter, verifikasi, ekspor CSV sesuai filter | `PendaftaranService` |
 | `/admin/tim` | Melihat tim dan menetapkan dosen pembimbing | `TimService::assignPembimbing()` |
 | `/admin/pengguna` | Setujui, tolak, ubah data, peran, dan status akun | `PenggunaService` |
@@ -175,7 +181,7 @@ Umpan balik tidak bisa diubah atau dihapus siapa pun, termasuk Super Admin, supa
 
 Admin biasa tidak bisa mengubah akun Super Admin atau menetapkan peran itu.
 
-**Test:** `AdminTest.php`, `AksesPeranTest.php`, `PendaftaranTest.php`
+**Test:** `AdminTest.php`, `AksesPeranTest.php`, `PendaftaranTest.php`, `PrestasiTest.php`
 
 ## 8. Super Admin
 
@@ -206,9 +212,7 @@ Ada dua tindakan darurat: mengeluarkan semua pengguna lain dari sesi login, dan 
 | Keterbatasan | Akibat |
 |---|---|
 | Belum ada manifest dan service worker | Portal belum bisa dipasang sebagai PWA atau dibuka offline |
-| Arsip prestasi belum punya form input | Bagian prestasi di beranda kosong, karena seeder juga tidak mengisinya |
 | Belum ada cara mengganti ketua atau membubarkan tim | Ketua tim aktif tidak bisa dihapus akunnya, walaupun pesan di layar menyarankan dua langkah itu |
 | Verifikasi tidak bisa dibatalkan lewat aplikasi | Pendaftaran yang telanjur disetujui harus diperbaiki di database |
 | Tidak ada notifikasi undangan, jadwal, atau hasil verifikasi | Pengguna harus membuka portal. Email hanya dipakai untuk reset password |
 | Dana kompetisi baru berupa informasi | Belum ada form atau tabelnya |
-| Mengganti nama bidang ikut mengganti `slug`-nya | Maskot dan logo bidang hilang karena dicocokkan lewat slug di `config/aksara.php`. Perbarui kuncinya juga |

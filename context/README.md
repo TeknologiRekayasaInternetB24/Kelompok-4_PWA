@@ -50,7 +50,7 @@ Satu akun hanya punya satu peran. Peran ditetapkan admin saat menyetujui akun, t
 | Tim, undangan, pendaftaran, berkas, verifikasi, ekspor | Selesai |
 | Bimbingan, draf berversi, umpan balik | Selesai |
 | Pengaturan sistem, log aktivitas, hapus dan pulihkan akun | Selesai |
-| Arsip prestasi | Sebagian. Tabel dan tampilan di beranda ada, form input belum |
+| Arsip prestasi | Selesai. Admin mencatat juara beserta foto atau video, tampil di Panggung Juara beranda |
 | Dana kompetisi | Belum. Hanya informasi "Segera hadir" di beranda |
 | PWA (manifest dan service worker) | **Belum ada di kode** |
 | CI dan deploy | Belum ada. Hosting belum diputuskan |
@@ -96,7 +96,7 @@ Riwayat keputusan desain ada di [DESIGN.md](DESIGN.md) bagian 13.
 |---|---|---|
 | [FITUR.md](FITUR.md) | Cara kerja fitur dan letak kodenya | Sesuai |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Lapisan, alur, skema data, konvensi | Sesuai |
-| [RBAC.md](RBAC.md) | Rancangan hak akses | Sebagian besar sesuai. `PrestasiPolicy` belum dibuat |
+| [RBAC.md](RBAC.md) | Rancangan hak akses | Sebagian besar sesuai. `PrestasiPolicy` baru mengizinkan admin, belum dosen |
 | [DATABASE.md](DATABASE.md) | Rincian kolom | Belum memuat tabel `pengaturan` dan kolom `users` yang ditambahkan 10 dan 11 Desember |
 | [PRODUCT.md](PRODUCT.md) | User story dan kriteria penerimaan | Rencana awal. Pengaturan sistem masih tertulis "Menyusul" padahal sudah ada, dan pengumuman kini tampil di beranda |
 | [DESIGN.md](DESIGN.md) | Warna, tipografi, komponen | Bagian awal adalah rancangan lama. Keputusan terbaru ada di bagian 13 |

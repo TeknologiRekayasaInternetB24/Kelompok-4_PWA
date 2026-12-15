@@ -33,7 +33,7 @@ class PengaturanService
         'akun.registrasi_dibuka' => [
             'grup' => 'akun', 'tipe' => 'bool', 'config' => 'aksara.akun.registrasi_dibuka',
             'label' => 'Terima permintaan akun baru',
-            'bantuan' => 'Matikan saat periode penerimaan anggota ditutup. Halaman Minta akun akan menampilkan pemberitahuan.',
+            'bantuan' => 'Matikan saat periode penerimaan anggota ditutup. Halaman Buat Akun akan menampilkan pemberitahuan.',
         ],
         'akun.ktm_wajib' => [
             'grup' => 'akun', 'tipe' => 'bool', 'config' => 'aksara.akun.ktm_wajib',

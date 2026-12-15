@@ -56,12 +56,12 @@
             <p>&copy; {{ now()->year }} Komunitas Penalaran AKSARA PENS</p>
             <div class="flex items-center gap-4">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="inline-flex min-h-9 items-center font-bold text-aksara underline-offset-4 hover:underline">Buka dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="inline-flex min-h-9 items-center font-bold text-aksara underline-offset-4 hover:underline">Buka dasbor</a>
                 @else
                     <a href="{{ route('login') }}" class="inline-flex min-h-9 items-center font-bold text-aksara underline-offset-4 hover:underline">Masuk</a>
-                    <a href="{{ route('register') }}" class="inline-flex min-h-9 items-center font-bold text-aksara underline-offset-4 hover:underline">Minta akun</a>
+                    <a href="{{ route('register') }}" class="inline-flex min-h-9 items-center font-bold text-aksara underline-offset-4 hover:underline">Buat akun</a>
                 @endauth
-                <a href="#konten" class="inline-flex min-h-9 items-center font-semibold text-white underline-offset-4 hover:underline">Ke atas</a>
+                <a href="#konten" class="inline-flex min-h-9 items-center font-semibold text-white underline-offset-4 hover:underline">Kembali ke atas</a>
             </div>
         </div>
     </div>

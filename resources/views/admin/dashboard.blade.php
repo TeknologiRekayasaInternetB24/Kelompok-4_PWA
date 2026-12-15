@@ -1,7 +1,7 @@
 <x-layouts.app title="Dashboard Admin">
     <x-page-header title="Dashboard Admin" subtitle="Ringkasan aktivitas portal AKSARA.">
         <x-slot:actions>
-            <x-button :href="route('admin.lomba.create')" icon="plus">Lomba Baru</x-button>
+            <x-button :href="route('admin.agenda.create')" icon="plus">Agenda Baru</x-button>
             <x-button :href="route('admin.pengumuman.create')" variant="secondary" icon="megaphone">Pengumuman</x-button>
         </x-slot:actions>
     </x-page-header>

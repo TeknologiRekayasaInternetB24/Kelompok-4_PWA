@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RoleSeeder::class);
         $this->call(BidangLombaSeeder::class);
+        $this->call(AgendaSeeder::class);
 
         if (app()->environment('production') && ! config('app.demo', false)) {
             $this->command?->warn('Lingkungan produksi: seeder akun dan data demo dilewati.');
