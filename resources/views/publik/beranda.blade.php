@@ -375,7 +375,7 @@
                 <div class="flex items-end gap-1.5" aria-hidden="true">
                     @foreach (['pilmapres', 'aksa', 'gemastik'] as $p => $slug)
                         <div class="group/podium flex flex-col items-center">
-                            <x-maskot :slug="$slug" alt="" :class="Arr::toCssClasses(['relative z-10 h-auto transition duration-300 group-hover/podium:-translate-y-2', 'w-28 lg:w-36' => $p === 1, 'w-20 lg:w-24' => $p !== 1])" />
+                            <x-maskot :slug="$slug" alt="" :class="Arr::toCssClasses(['relative z-10 h-auto transition duration-300 group-hover/podium:-translate-y-2', 'aksa-senang w-28 lg:w-36' => $p === 1, 'w-20 lg:w-24' => $p !== 1])" />
                             <span @class([
                                 'grid w-24 place-items-center rounded-t-[12px] border-2 border-b-0 border-ink font-extrabold lg:w-32',
                                 'h-20 bg-aksara text-2xl text-ink lg:h-24' => $p === 1,
@@ -565,7 +565,7 @@
                 <p class="halte">Tanya jawab</p>
                 <h2 class="text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[1.05]">Pertanyaan yang sering diajukan</h2>
                 <p class="mt-3 text-text/85">Belum menemukan jawabannya? Pantau pengumuman terbaru atau hubungi pengurus AKSARA.</p>
-                <x-maskot slug="aksa" alt="" class="mt-8 hidden h-auto w-40 lg:block" />
+                <x-aksa class="aksa-mikir mt-8 hidden w-40 lg:block" aria-hidden="true" />
             </div>
 
             <div class="divide-y divide-line overflow-hidden rounded-[28px] border-2 border-ink/10 bg-surface dark:border-white/10">
@@ -590,7 +590,7 @@
             <div class="mx-auto mb-10 flex w-fit items-end -space-x-3" aria-hidden="true">
                 @foreach (['gemastik', 'kmipn', 'pkm', 'aksa', 'pilmapres', 'olivia', 'satria-data'] as $slug)
                     <x-maskot :slug="$slug" alt=""
-                        :class="Arr::toCssClasses(['h-auto transition duration-300 ease-[var(--ease-pegas)] hover:-translate-y-3 hover:rotate-[-4deg]', 'relative z-10 w-24 sm:w-28 lg:w-40' => $slug === 'aksa', 'w-11 sm:w-16 lg:w-24' => $slug !== 'aksa'])" />
+                        :class="Arr::toCssClasses(['h-auto transition duration-300 ease-[var(--ease-pegas)] hover:-translate-y-3 hover:rotate-[-4deg]', 'aksa-ide relative z-10 w-24 sm:w-28 lg:w-40' => $slug === 'aksa', 'w-11 sm:w-16 lg:w-24' => $slug !== 'aksa'])" />
                 @endforeach
             </div>
             <h2 class="sr-only">Siap jadi juara berikutnya?</h2>

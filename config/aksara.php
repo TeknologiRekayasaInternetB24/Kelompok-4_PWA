@@ -63,12 +63,12 @@ return [
     */
     'maskot' => [
         'aksa' => ['nama' => 'Aksa', 'gambar' => 'aksa.png', 'peran' => 'Burung hantu pembawa lampu ide'],
-        'pkm' => ['nama' => 'Pika', 'gambar' => 'pika.png', 'peran' => 'Tunas yang terus tumbuh', 'logo' => 'pkm.png', 'jalur' => 'tautan', 'tautan' => env('AKSARA_TAUTAN_PKM'), 'sapaan' => 'Punya ide riset atau usaha? Tumbuhkan di sini.'],
-        'pilmapres' => ['nama' => 'Pilo', 'gambar' => 'pilo.png', 'peran' => 'Kucing bertoga bermedali', 'logo' => 'pilmapres.png', 'jalur' => 'liga', 'sapaan' => 'Saatnya prestasimu dilihat Indonesia.'],
-        'satria-data' => ['nama' => 'Sata', 'gambar' => 'sata.png', 'peran' => 'Aksolotl pecinta grafik', 'logo' => 'satria-data.png', 'jalur' => 'pembinaan', 'sapaan' => 'Data bercerita, kamu yang menafsirkannya.'],
-        'olivia' => ['nama' => 'Oliv', 'gambar' => 'oliv.png', 'peran' => 'Kelinci bermahkota laurel', 'logo' => 'olivia.png', 'jalur' => 'pembinaan', 'sapaan' => 'Keterampilan vokasi, panggung olimpiade.'],
-        'kmipn' => ['nama' => 'Emi', 'gambar' => 'emi.png', 'peran' => 'Rubah cerdik bertanda kode', 'logo' => 'kmipn.png', 'latar_logo' => '#FEF7E7', 'jalur' => 'pembinaan', 'catatan_jalur' => 'Informasi lomba dari dosen mitra KMIPN disampaikan melalui website AKSARA.', 'sapaan' => 'Kode, IoT, dan bisnis TIK antarpoliteknik.'],
-        'gemastik' => ['nama' => 'Gema', 'gambar' => 'gema.png', 'peran' => 'Robot kecil berantena', 'logo' => 'gemastik.png', 'latar_logo' => '#F8F8F8', 'jalur' => 'pembinaan', 'sapaan' => 'Panggung nasional anak TIK, dari CTF sampai UX.'],
+        'pkm' => ['nama' => 'Pika', 'gambar' => 'pika.png', 'model' => 'Pika_2D.glb', 'aspek' => 'aspect-[4/5]', 'peran' => 'Tunas yang terus tumbuh', 'logo' => 'pkm.png', 'jalur' => 'tautan', 'tautan' => env('AKSARA_TAUTAN_PKM'), 'sapaan' => 'Punya ide riset atau usaha? Tumbuhkan di sini.'],
+        'pilmapres' => ['nama' => 'Pilo', 'gambar' => 'pilo.png', 'model' => 'Pilo_2D.glb', 'aspek' => 'aspect-square', 'peran' => 'Kucing bertoga bermedali', 'logo' => 'pilmapres.png', 'jalur' => 'liga', 'sapaan' => 'Saatnya prestasimu dilihat Indonesia.'],
+        'satria-data' => ['nama' => 'Sata', 'gambar' => 'sata.png', 'model' => 'Sata_2D.glb', 'aspek' => 'aspect-[10/9]', 'peran' => 'Aksolotl pecinta grafik', 'logo' => 'satria-data.png', 'jalur' => 'pembinaan', 'sapaan' => 'Data bercerita, kamu yang menafsirkannya.'],
+        'olivia' => ['nama' => 'Oliv', 'gambar' => 'oliv.png', 'model' => 'Oliv_2D.glb', 'aspek' => 'aspect-[4/5]', 'peran' => 'Kelinci bermahkota laurel', 'logo' => 'olivia.png', 'jalur' => 'pembinaan', 'sapaan' => 'Keterampilan vokasi, panggung olimpiade.'],
+        'kmipn' => ['nama' => 'Emi', 'gambar' => 'emi.png', 'model' => 'Emi_2D.glb', 'aspek' => 'aspect-square', 'peran' => 'Rubah cerdik bertanda kode', 'logo' => 'kmipn.png', 'latar_logo' => '#FEF7E7', 'jalur' => 'pembinaan', 'catatan_jalur' => 'Informasi lomba dari dosen mitra KMIPN disampaikan melalui website AKSARA.', 'sapaan' => 'Kode, IoT, dan bisnis TIK antarpoliteknik.'],
+        'gemastik' => ['nama' => 'Gema', 'gambar' => 'gema.png', 'model' => 'Gema_2D.glb', 'aspek' => 'aspect-square', 'peran' => 'Robot kecil berantena', 'logo' => 'gemastik.png', 'latar_logo' => '#F8F8F8', 'jalur' => 'pembinaan', 'sapaan' => 'Panggung nasional anak TIK, dari CTF sampai UX.'],
     ],
 
     /*

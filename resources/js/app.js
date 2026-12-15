@@ -355,4 +355,22 @@ Alpine.data('pengumumanTerbuka', () => ({
     },
 }));
 
+/*
+ * Aksa 3D: elemen [data-aksa-3d] (lihat components/aksa.blade.php) dipasang oleh modul terpisah berisi
+ * Three.js, dan modul itu baru diunduh bila halaman memang memuat Aksa.
+ */
+const aksa3d = document.querySelectorAll('[data-aksa-3d]');
+if (aksa3d.length > 0) {
+    import('./aksa-3d.js')
+        .then(({ pasangAksa3D }) => aksa3d.forEach(pasangAksa3D))
+        .catch((galat) => console.warn('Aksa 3D gagal dimuat:', galat));
+}
+
+const maskot3d = document.querySelectorAll('[data-maskot-3d]');
+if (maskot3d.length > 0) {
+    import('./maskot-3d.js')
+        .then(({ pasangMaskot3D }) => maskot3d.forEach(pasangMaskot3D))
+        .catch((galat) => console.warn('Maskot 3D gagal dimuat:', galat));
+}
+
 Alpine.start();
