@@ -1,0 +1,121 @@
+name: Rollback ke Versi Tertentu
+
+# Cara pakai: tab Actions > Rollback ke Versi Tertentu > Run workflow,
+# lalu isi tag tujuan (contoh v1.0.0).
+#
+# Workflow ini mengambil kode persis dari tag itu, lalu membuktikan bahwa
+# versi tersebut layak dipakai kembali: migrasi jalan dari nol, tes lulus,
+# dan hasilnya dibungkus menjadi paket rilis yang siap di-deploy.
+# Langkah deploy ke server ditambahkan setelah server staging/production
+# ditentukan.
+
+on:
+  workflow_dispatch:
+    inputs:
+      versi:
+        description: 'Tag tujuan rollback, contoh v1.0.0'
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - '.github/workflows/rollback.yml'
+
+jobs:
+  rollback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aksara
+          POSTGRES_PASSWORD: rahasia-ci
+          POSTGRES_DB: aksara
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aksara -d aksara"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Nilai di bawah hanya untuk database sementara milik CI, bukan kredensial sungguhan.
+    env:
+      VERSI: ${{ inputs.versi || 'uji-pr' }}
+      APP_ENV: local
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: aksara
+      DB_USERNAME: aksara
+      DB_PASSWORD: rahasia-ci
+      SEED_DEMO_PASSWORD: password-demo-ci
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+
+    steps:
+      - name: Ambil kode dari versi tujuan
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.versi || github.sha }}
+
+      - name: Tampilkan versi yang dipulihkan
+        run: |
+          echo "Versi tujuan: $VERSI"
+          git log -1 --format='Commit: %h | %an | %ad | %s'
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, gd, fileinfo
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Pasang dependensi PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Siapkan lingkungan
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Pasang dan build aset frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Migrasi dari nol di PostgreSQL
+        run: php artisan migrate:fresh --seed --force
+
+      - name: Jalankan tes
+        run: php artisan test --testsuite=Feature
+
+      - name: Bungkus paket rilis
+        run: |
+          tar --exclude=.git --exclude=node_modules --exclude=.env \
+            -czf "$RUNNER_TEMP/aksara-$VERSI.tar.gz" .
+          ls -lh "$RUNNER_TEMP/aksara-$VERSI.tar.gz"
+
+      - name: Simpan paket rilis
+        uses: actions/upload-artifact@v4
+        with:
+          name: rilis-${{ inputs.versi || 'uji-pr' }}
+          path: ${{ runner.temp }}/aksara-${{ inputs.versi || 'uji-pr' }}.tar.gz
+          retention-days: 14
+
+      - name: Tulis ringkasan hasil
+        run: |
+          {
+            echo "### Rollback ke $VERSI"
+            echo
+            echo "- Kode diambil dari versi \`$VERSI\`"
+            echo "- Migrasi dari nol berhasil"
+            echo "- Tes testsuite Feature lulus"
+            echo "- Paket rilis tersedia di bagian Artifacts"
+          } >> "$GITHUB_STEP_SUMMARY"

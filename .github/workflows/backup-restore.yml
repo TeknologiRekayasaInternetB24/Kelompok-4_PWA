@@ -1,0 +1,150 @@
+name: Backup dan Uji Restore
+
+# Membuktikan bahwa data bisa di-backup lalu dipulihkan:
+# 1. isi database dengan seeder, catat jumlah baris tiap tabel
+# 2. backup (pg_dump)
+# 3. simulasi bencana: seluruh tabel dihapus
+# 4. restore (pg_restore)
+# 5. jumlah baris harus sama persis dengan sebelum backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 20 * * *' # 20:00 UTC = 03:00 WIB setiap hari
+  pull_request:
+    paths:
+      - '.github/workflows/backup-restore.yml'
+
+concurrency:
+  group: backup-restore-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backup-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aksara
+          POSTGRES_PASSWORD: rahasia-ci
+          POSTGRES_DB: aksara
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aksara -d aksara"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Nilai di bawah hanya untuk database sementara milik CI, bukan kredensial sungguhan.
+    env:
+      APP_ENV: local
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: aksara
+      DB_USERNAME: aksara
+      DB_PASSWORD: rahasia-ci
+      PGPASSWORD: rahasia-ci
+      SEED_DEMO_PASSWORD: password-demo-ci
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_pgsql, pgsql, gd, fileinfo
+          coverage: none
+
+      - name: Pasang klien PostgreSQL 16
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16
+
+      - name: Pasang dependensi PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Siapkan aplikasi, migrasi, dan isi data seeder
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --seed --force
+
+      - name: Siapkan query penghitung baris
+        run: |
+          cat > "$RUNNER_TEMP/hitung.sql" <<'SQL'
+          SELECT 'agenda', count(*) FROM agenda
+          UNION ALL SELECT 'bidang_lomba', count(*) FROM bidang_lomba
+          UNION ALL SELECT 'lomba', count(*) FROM lomba
+          UNION ALL SELECT 'pengumuman', count(*) FROM pengumuman
+          UNION ALL SELECT 'tim', count(*) FROM tim
+          UNION ALL SELECT 'users', count(*) FROM users
+          ORDER BY 1;
+          SQL
+
+      - name: Catat jumlah data sebelum backup
+        run: psql -h 127.0.0.1 -U aksara -d aksara -tA -f "$RUNNER_TEMP/hitung.sql" | tee "$RUNNER_TEMP/sebelum.txt"
+
+      - name: Pastikan data seeder terisi
+        run: |
+          if grep -Eq '^(users|lomba)\|0$' "$RUNNER_TEMP/sebelum.txt"; then
+            echo "Tabel users atau lomba kosong, uji backup tidak bermakna."
+            exit 1
+          fi
+
+      - name: Backup database
+        run: pg_dump -h 127.0.0.1 -U aksara -d aksara -Fc -f "$RUNNER_TEMP/backup.dump"
+
+      - name: Simulasi bencana (semua tabel dihapus)
+        run: psql -h 127.0.0.1 -U aksara -d aksara -v ON_ERROR_STOP=1 -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+
+      - name: Pastikan data benar-benar hilang
+        run: |
+          if psql -h 127.0.0.1 -U aksara -d aksara -c "SELECT count(*) FROM users" >/dev/null 2>&1; then
+            echo "Tabel users masih ada, simulasi bencana gagal."
+            exit 1
+          fi
+          echo "Data sudah hilang, siap di-restore."
+
+      - name: Restore dari backup
+        run: pg_restore -h 127.0.0.1 -U aksara -d aksara --clean --if-exists --no-owner "$RUNNER_TEMP/backup.dump"
+
+      - name: Catat jumlah data setelah restore
+        run: psql -h 127.0.0.1 -U aksara -d aksara -tA -f "$RUNNER_TEMP/hitung.sql" | tee "$RUNNER_TEMP/sesudah.txt"
+
+      - name: Bandingkan sebelum dan sesudah
+        run: |
+          diff "$RUNNER_TEMP/sebelum.txt" "$RUNNER_TEMP/sesudah.txt"
+          echo "Jumlah data identik: restore berhasil."
+
+      - name: Pastikan aplikasi mengenali database hasil restore
+        run: php artisan migrate --force
+
+      - name: Tulis ringkasan hasil
+        run: |
+          {
+            echo "### Hasil uji backup dan restore"
+            echo
+            echo "| Tabel | Sebelum backup | Setelah restore |"
+            echo "|---|---|---|"
+            paste -d'|' "$RUNNER_TEMP/sebelum.txt" "$RUNNER_TEMP/sesudah.txt" | awk -F'|' '{print "| " $1 " | " $2 " | " $4 " |"}'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Berkas ini hanya berisi data demo dari seeder. Backup data asli jangan
+      # diunggah sebagai artifact di repositori publik.
+      - name: Simpan berkas backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-database-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/backup.dump
+            ${{ runner.temp }}/sebelum.txt
+            ${{ runner.temp }}/sesudah.txt
+          retention-days: 7
