@@ -40,20 +40,12 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
-    # Nilai di bawah hanya untuk database sementara milik CI, bukan kredensial sungguhan.
+    # Jangan taruh APP_ENV atau DB_* di sini. Variabel di level job akan
+    # mengalahkan nilai di phpunit.xml (APP_ENV=testing, SQLite), sehingga
+    # tes berjalan di lingkungan yang salah. Pengaturan database hanya
+    # dipasang di langkah migrasi di bawah.
     env:
       VERSI: ${{ inputs.versi || 'uji-pr' }}
-      APP_ENV: local
-      DB_CONNECTION: pgsql
-      DB_HOST: 127.0.0.1
-      DB_PORT: 5432
-      DB_DATABASE: aksara
-      DB_USERNAME: aksara
-      DB_PASSWORD: rahasia-ci
-      SEED_DEMO_PASSWORD: password-demo-ci
-      CACHE_STORE: array
-      SESSION_DRIVER: array
-      QUEUE_CONNECTION: sync
 
     steps:
       - name: Ambil kode dari versi tujuan
@@ -90,8 +82,20 @@ jobs:
           npm ci
           npm run build
 
+      # Nilai di bawah hanya untuk database sementara milik CI, bukan kredensial sungguhan.
       - name: Migrasi dari nol di PostgreSQL
         run: php artisan migrate:fresh --seed --force
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: aksara
+          DB_USERNAME: aksara
+          DB_PASSWORD: rahasia-ci
+          SEED_DEMO_PASSWORD: password-demo-ci
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
 
       - name: Jalankan tes
         run: php artisan test --testsuite=Feature
