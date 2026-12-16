@@ -125,3 +125,19 @@ it('merender seluruh maskot bidang dalam mode 3D pada beranda, katalog, dan deta
             ->assertDontSee("images/maskot/{$png}");
     }
 });
+
+it('menampilkan Aksa 3D dengan ekspresi sesuai kode galat pada halaman error', function (string $kode, string $ekspresi) {
+    $html = view("errors.{$kode}")->render();
+
+    expect($html)
+        ->toContain('data-aksa-3d')
+        ->toContain('Aksa_2D.glb')
+        ->toContain($ekspresi)
+        ->not->toContain('data-statis');
+})->with([
+    ['403', 'aksa-kaget'],
+    ['404', 'aksa-mikir'],
+    ['419', 'aksa-ngantuk'],
+    ['429', 'aksa-pusing'],
+    ['500', 'aksa-sedih'],
+]);
